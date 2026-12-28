@@ -19,7 +19,7 @@ async function tareas() {
   }
 }
 
-const servidor = app.listen(config.PORT, () => console.info(`API en http://localhost:${config.PORT} (documentación en /api/docs)`));
+const servidor = app.listen(config.PORT, config.HOST, () => console.info(`API en http://localhost:${config.PORT} (documentación en /api/docs)`));
 void tareas();
 const reloj = setInterval(tareas, HORA);
 

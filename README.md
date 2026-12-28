@@ -105,6 +105,7 @@ El `.apk` lo genera GitHub Actions; los pasos están en [docs/despliegue.md](doc
 
 | Variable | Para qué sirve |
 |---|---|
+| `PORT`, `HOST` | Puerto e interfaz de red; en el servidor `HOST` es `127.0.0.1` |
 | `DATABASE_URL` | Conexión a PostgreSQL |
 | `JWT_SECRETO` | Firma de los accesos; 32 caracteres o más |
 | `URL_WEB` | Dirección pública, usada en los enlaces de recuperación |

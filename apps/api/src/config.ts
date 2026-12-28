@@ -5,6 +5,8 @@ const opcional = z.string().optional().transform((v) => v || undefined);
 const esquema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(4000),
+  /** Interfaz de red. En el servidor es 127.0.0.1, porque Caddy está delante. */
+  HOST: z.string().default('0.0.0.0'),
   DATABASE_URL: z.string().min(1),
   JWT_SECRETO: z.string().min(32, 'JWT_SECRETO debe tener al menos 32 caracteres'),
   URL_WEB: z.url().default('http://localhost:5173'),
