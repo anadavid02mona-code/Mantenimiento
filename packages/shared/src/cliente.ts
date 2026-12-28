@@ -12,6 +12,8 @@ export interface OpcionesCliente {
   /** Solo clientes nativos: dónde se guarda el token de renovación (almacenamiento seguro). La web usa una cookie httpOnly. */
   almacen?: { leer(): Promise<string | null>; guardar(token: string | null): Promise<void> };
   alExpirar?(): void;
+  /** Sustituye a fetch (el móvil usa expo/fetch, que sabe enviar archivos del teléfono). */
+  buscar?: typeof fetch;
 }
 type Metodo = 'GET' | 'POST' | 'PUT' | 'DELETE';
 interface Sesion { acceso: string; renovacion?: string; usuario: UsuarioActual }
@@ -28,7 +30,7 @@ export function consulta(f: object): string {
  * Cliente HTTP único para web, escritorio y móvil. El acceso (15 min) vive solo
  * en memoria; cuando vence se renueva una vez y se repite la petición.
  */
-export function crearCliente({ base, tipo, almacen, alExpirar }: OpcionesCliente) {
+export function crearCliente({ base, tipo, almacen, alExpirar, buscar = (...a) => fetch(...a) }: OpcionesCliente) {
   let acceso: string | null = null;
   let renovando: Promise<UsuarioActual | null> | null = null;
 
@@ -37,7 +39,7 @@ export function crearCliente({ base, tipo, almacen, alExpirar }: OpcionesCliente
     const control = new AbortController();
     const limite = setTimeout(() => control.abort(), formulario ? 60_000 : 20_000);
     try {
-      return await fetch(`${base}${ruta}`, {
+      return await buscar(`${base}${ruta}`, {
         method: metodo, credentials: tipo === 'web' ? 'same-origin' : 'omit', signal: control.signal,
         headers: {
           ...(tipo !== 'web' && { 'X-Cliente': tipo }), ...(acceso && { Authorization: `Bearer ${acceso}` }),

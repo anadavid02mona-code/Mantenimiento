@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { z } from 'zod';
-import { conflicto, invalido } from './errores';
+import { ErrorApp, invalido } from './errores';
 import { Prisma, prisma } from './prisma';
 
 const RESERVA_MS = 60_000;
@@ -31,7 +31,7 @@ export async function atenderRepetida(req: Request, res: Response, usuarioId: nu
     const { count } = await prisma.peticionIdempotente.updateMany({
       where: { clave, usuarioId, estadoHttp: null, creadaEn: { lt: new Date(Date.now() - RESERVA_MS) } }, data: { creadaEn: new Date() },
     });
-    if (!count) throw conflicto('La petición todavía se está procesando');
+    if (!count) throw new ErrorApp(425, 'EN_CURSO', 'La petición todavía se está procesando');
   }
   res.locals.idempotencia = llave;
   return false;

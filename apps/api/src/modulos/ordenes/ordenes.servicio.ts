@@ -1,5 +1,5 @@
 import {
-  ESTADOS_EN_TRABAJO, ESTADOS_ABIERTOS, aISO, deISO, etiqueta, hoyColombia, numeroOrden, puedeTransicionar, transicionesPermitidas,
+  ESTADOS_EN_TRABAJO, ESTADOS_ABIERTOS, aISO, deISO, etiqueta, faltaParaFinalizar, hoyColombia, numeroOrden, puedeTransicionar, transicionesPermitidas,
   type EstadoOrden, type actividadEsquema, type firmaEsquema, type ordenEditarEsquema, type ordenEsquema, type respuestasChecklistEsquema, type trabajoOrdenEsquema, type usoRepuestoEsquema,
 } from '@mantenimiento/shared';
 import { rm } from 'node:fs/promises';
@@ -123,17 +123,6 @@ export const asignar = (u: UsuarioSesion, id: number, tecnicoId: number) => conO
   await auditar(u.id, 'ASIGNAR', 'orden', id, { antes: o.tecnicoId, despues: tecnicoId }, tx);
 });
 
-/** Lo que debe estar completo antes de finalizar. */
-function pendientesParaFinalizar(o: repo.OrdenCompleta) {
-  const faltan: string[] = [];
-  if (!o.diagnostico) faltan.push('el diagnóstico');
-  if (!o.actividades.length) faltan.push('al menos una actividad');
-  const respondidos = new Set(o.respuestas.filter((r) => r.cumple !== null).map((r) => r.itemId));
-  const sinResponder = o.plantilla?.items.filter((i) => i.activo && i.obligatorio && !respondidos.has(i.id)).length ?? 0;
-  if (sinResponder) faltan.push(`${sinResponder} punto(s) obligatorio(s) de la lista de chequeo`);
-  return faltan;
-}
-
 export async function cambiarEstado(u: UsuarioSesion, id: number, hacia: EstadoOrden, comentario: string | null) {
   let firmaRetirada: string | undefined;
   const r = await conOrden(u, id, async (o, tx) => {
@@ -145,7 +134,7 @@ export async function cambiarEstado(u: UsuarioSesion, id: number, hacia: EstadoO
     const reabre = o.estado === 'FINALIZADA' && hacia === 'EN_PROCESO';
     if ((hacia === 'CANCELADA' || hacia === 'EN_ESPERA_REPUESTO' || reabre) && !comentario) throw invalido('Explique el motivo', { comentario: 'Campo obligatorio' });
     if (hacia === 'FINALIZADA') {
-      const faltan = pendientesParaFinalizar(o);
+      const faltan = faltaParaFinalizar(presentar(u, o));
       if (faltan.length) throw conflicto(`Para finalizar falta ${faltan.join(', ')}`);
     }
     const firma = o.archivos.find((a) => a.categoria === 'FIRMA');

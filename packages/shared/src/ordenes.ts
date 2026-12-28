@@ -37,3 +37,13 @@ export function transicionesPermitidas(desde: EstadoOrden, rol: Rol): EstadoOrde
 
 /** Número visible de la orden, derivado de su id: 12 → OT-00012. */
 export const numeroOrden = (id: number) => `OT-${String(id).padStart(5, '0')}`;
+
+interface AvanceOrden { diagnostico: string | null; actividades: readonly unknown[]; checklist: { items: readonly { obligatorio: boolean; cumple: boolean | null }[] } | null }
+/** Lo que falta para poder finalizar una orden. Lo exige la API; los clientes lo usan para avisar antes de enviar. */
+export function faltaParaFinalizar(o: AvanceOrden): string[] {
+  const sinResponder = o.checklist?.items.filter((i) => i.obligatorio && i.cumple === null).length ?? 0;
+  return [
+    ...(o.diagnostico ? [] : ['el diagnóstico']), ...(o.actividades.length ? [] : ['al menos una actividad']),
+    ...(sinResponder ? [`${sinResponder} punto(s) obligatorio(s) de la lista de chequeo`] : []),
+  ];
+}
