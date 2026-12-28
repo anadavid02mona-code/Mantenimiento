@@ -1,5 +1,7 @@
 import { expect, it } from 'vitest';
-import { PNG, enDias, escenario } from './ayudas';
+import { deISO } from '@mantenimiento/shared';
+import { inicioDia } from '../src/modulos/ordenes/ordenes.repositorio';
+import { PNG, enDias, escenario, prisma } from './ayudas';
 
 /** Recorrido de extremo a extremo a través de la API, con las mismas llamadas que hace cada cliente. */
 it('de la falla reportada al cierre, visible para todos', async () => {
@@ -43,4 +45,18 @@ it('el escritorio registra el computador detectado y luego lo actualiza', async 
   expect((await tecnico.post('/equipos/detectado').send({ ...pc, codigo: 'pc-9', tipoId: tipo.id, areaId: ventas.id })).body.creado).toBe(true);
   const r = await tecnico.post('/equipos/detectado').send({ ...pc, serial: 'abc-9', ramGb: 16 });
   expect(r.body).toMatchObject({ creado: false, equipo: { codigo: 'PC-9', ramGb: 16 } });
+});
+
+it('el tablero cuenta los días de Colombia sin importar la zona horaria de la base', async () => {
+  const { admin, tecnico, equipo } = await escenario();
+  const base = { titulo: 'Falla', descripcion: 'Falla', equipoId: equipo.id, tecnicoId: tecnico.id };
+  const medianoche = inicioDia(enDias(0)).getTime();
+  await prisma.orden.createMany({ data: [
+    { ...base, tipo: 'CORRECTIVO', estado: 'ASIGNADA', fechaLimite: deISO(enDias(-1)), creadaEn: new Date(medianoche - 60_000) }, // ayer a las 23:59
+    { ...base, tipo: 'CORRECTIVO', estado: 'ASIGNADA', fechaLimite: deISO(enDias(0)), creadaEn: new Date(medianoche + 60_000) }, // hoy a las 00:01
+  ] });
+  const t = (await admin.get(`/tablero?desde=${enDias(0)}&hasta=${enDias(0)}`)).body;
+  expect(t.vencidas).toBe(1); // vence hoy ≠ vencida
+  expect(t.vencidasLista).toHaveLength(1);
+  expect(t.porEstado).toEqual([{ estado: 'ASIGNADA', total: 1 }]);
 });

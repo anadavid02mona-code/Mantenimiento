@@ -6,7 +6,13 @@ const sede = (f: Filtro) => (f.sedeId ? Prisma.sql`AND a.sede_id = ${f.sedeId}` 
 const tecnico = (f: Filtro) => (f.tecnicoId ? Prisma.sql`AND o.tecnico_id = ${f.tecnicoId}` : Prisma.empty);
 const ORDENES = Prisma.sql`FROM orden o JOIN equipo e ON e.id = o.equipo_id JOIN area a ON a.id = e.area_id`;
 const ABIERTA = Prisma.sql`o.estado IN ('PENDIENTE', 'ASIGNADA', 'EN_PROCESO', 'EN_ESPERA_REPUESTO')`;
-const enPeriodo = (campo: Prisma.Sql, f: Filtro) => Prisma.sql`${campo} >= ${f.desde} AND ${campo} < ${f.hasta}`;
+/**
+ * Las columnas guardan UTC sin zona. Se comparan contra texto con tipo explícito: si se enviara
+ * un Date, PostgreSQL lo convertiría a la zona horaria de la sesión y correría el día.
+ */
+const instante = (d: Date) => Prisma.sql`${d.toISOString().slice(0, -1)}::timestamp`;
+const dia = (d: Date) => Prisma.sql`${d.toISOString().slice(0, 10)}::date`;
+const enPeriodo = (campo: Prisma.Sql, f: Filtro) => Prisma.sql`${campo} >= ${instante(f.desde)} AND ${campo} < ${instante(f.hasta)}`;
 
 export const equipos = async (f: Filtro) => (await prisma.$queryRaw<{ total: number; operativos: number; enMantenimiento: number }[]>`
   SELECT count(*)::int AS total, count(*) FILTER (WHERE e.estado = 'OPERATIVO')::int AS operativos,
@@ -15,15 +21,15 @@ export const equipos = async (f: Filtro) => (await prisma.$queryRaw<{ total: num
 
 /** Situación actual: no depende del periodo. */
 export const pendientes = async (f: Filtro) => (await prisma.$queryRaw<{ abiertas: number; vencidas: number }[]>`
-  SELECT count(*)::int AS abiertas, count(*) FILTER (WHERE o.fecha_limite < ${f.hoy}::date)::int AS vencidas
+  SELECT count(*)::int AS abiertas, count(*) FILTER (WHERE o.fecha_limite < ${dia(f.hoy)})::int AS vencidas
   ${ORDENES} WHERE ${ABIERTA} ${sede(f)} ${tecnico(f)}`)[0]!;
 
 /** Preventivos que debían hacerse en el periodo: cuántos se terminaron a más tardar en su fecha límite. */
 export const cumplimiento = async (f: Filtro) => (await prisma.$queryRaw<{ programados: number; cumplidos: number }[]>`
   SELECT count(*)::int AS programados,
          count(*) FILTER (WHERE (o.finalizada_en AT TIME ZONE 'UTC' AT TIME ZONE 'America/Bogota')::date <= o.fecha_limite)::int AS cumplidos
-  ${ORDENES} WHERE o.tipo = 'PREVENTIVO' AND o.estado <> 'CANCELADA' AND o.fecha_limite < ${f.hoy}::date
-    AND (o.fecha_limite + interval '5 hours') >= ${f.desde} AND (o.fecha_limite + interval '5 hours') < ${f.hasta} ${sede(f)} ${tecnico(f)}`)[0]!;
+  ${ORDENES} WHERE o.tipo = 'PREVENTIVO' AND o.estado <> 'CANCELADA' AND o.fecha_limite < ${dia(f.hoy)}
+    AND (o.fecha_limite + interval '5 hours') >= ${instante(f.desde)} AND (o.fecha_limite + interval '5 hours') < ${instante(f.hasta)} ${sede(f)} ${tecnico(f)}`)[0]!;
 
 /** Horas entre el inicio del trabajo y su finalización, en correctivos. */
 export const tiempoReparacion = async (f: Filtro) => (await prisma.$queryRaw<{ horas: number | null }[]>`
