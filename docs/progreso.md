@@ -12,6 +12,7 @@ Actualizado el 28 de diciembre de 2026.
 | Escritorio | 3 pruebas y un recorrido con la aplicación empaquetada: detección del equipo, inventario, órdenes y sesión cifrada |
 | Móvil | 9 pruebas y un recorrido de una orden sin conexión, hecho con la versión de navegador de la misma aplicación |
 | Instalador `.exe` | Generado en Windows 11; el ejecutable que contiene se probó, la instalación paso a paso no |
+| APK de Android | Compilado en GitHub Actions; se instala en un emulador con Android 14 y abre la pantalla de ingreso |
 | Script SQL | Produce la misma estructura que las migraciones |
 | Copias de seguridad | Copia hecha y restaurada en otra base |
 | Instalación desde cero | Repositorio clonado e instalado con los pasos del README |
