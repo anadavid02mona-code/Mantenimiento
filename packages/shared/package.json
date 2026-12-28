@@ -1,0 +1,7 @@
+{
+  "name": "@mantenimiento/shared", "version": "1.0.0", "private": true, "type": "module",
+  "main": "./src/index.ts", "types": "./src/index.ts",
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run" },
+  "dependencies": { "zod": "^4.1.0" },
+  "devDependencies": { "typescript": "^5.9.3", "vitest": "^3.2.7" }
+}
