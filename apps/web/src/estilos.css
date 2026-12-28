@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-fondo text-tinta font-sans text-sm antialiased; }
+  h1 { @apply text-xl font-semibold; }
+  h2 { @apply text-base font-semibold; }
+  :focus-visible { @apply outline outline-2 outline-offset-2 outline-marca-500; }
+  dialog::backdrop { background: rgb(18 48 75 / 0.45); }
+}
+@layer components {
+  .control { @apply block w-full rounded-md border border-borde bg-white px-3 py-2 text-sm placeholder:text-slate-500 disabled:bg-slate-100 disabled:text-tinta-suave; }
+  .control[aria-invalid='true'] { @apply border-red-600; }
+  .tarjeta { @apply rounded-lg border border-borde bg-white; }
+  .enlace { @apply font-medium text-marca-700 underline-offset-2 hover:underline; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media print {
+  body * { visibility: hidden; }
+  .etiqueta-qr, .etiqueta-qr * { visibility: visible; }
+  .etiqueta-qr { position: fixed; inset: 0 auto auto 0; }
+}
