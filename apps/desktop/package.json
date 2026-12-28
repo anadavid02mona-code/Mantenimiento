@@ -1,0 +1,12 @@
+{
+  "name": "@mantenimiento/desktop", "version": "1.0.0", "private": true, "type": "module", "productName": "Mantenimiento",
+  "description": "Gestión de mantenimiento de equipos de cómputo", "author": "Equipo Mantenimiento", "main": "dist/principal.cjs",
+  "scripts": {
+    "build:principal": "esbuild src/principal/principal.ts src/principal/puente.ts --bundle --platform=node --format=cjs --target=node22 --external:electron --outdir=dist --out-extension:.js=.cjs",
+    "build": "vite build && npm run build:principal", "dev": "npm run build && electron .", "start": "electron .",
+    "installer": "npm run build && electron-builder --win nsis --publish never", "typecheck": "tsc -p .", "test": "vitest run"
+  },
+  "devDependencies": {
+    "@mantenimiento/shared": "1.0.0", "@vitejs/plugin-react": "^5.0.0", "electron": "45.8.2", "electron-builder": "^26.18.0", "esbuild": "^0.27.0", "typescript": "^5.9.3", "vite": "^7.3.0", "vitest": "^3.2.7"
+  }
+}

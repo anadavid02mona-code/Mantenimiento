@@ -33,6 +33,9 @@
     "test": "npm run test --workspaces --if-present",
     "build": "npm run build -w @mantenimiento/api && npm run build -w @mantenimiento/web",
     "e2e:movil": "node e2e/web-movil.mjs",
-    "iconos": "node scripts/iconos.mjs"
+    "iconos": "node scripts/iconos.mjs",
+    "e2e:escritorio": "node e2e/escritorio.mjs",
+    "exportar:movil": "node scripts/exportar-movil.mjs",
+    "llave:android": "node scripts/crear-llave-android.mjs"
   }
 }
