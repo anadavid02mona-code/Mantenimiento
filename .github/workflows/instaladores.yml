@@ -43,7 +43,8 @@ jobs:
       - name: Comprueba la firma
         run: |
           mkdir -p salida && cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk salida/Mantenimiento-Android.apk
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs salida/Mantenimiento-Android.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs salida/Mantenimiento-Android.apk | tee firma.txt
+          if [ "$ANDROID_KEY_ALIAS" != prueba ]; then grep -q "CN=Mantenimiento" firma.txt || { echo "::error::El APK no quedó firmado con la llave definitiva"; exit 1; }; fi
           rm -f "$ANDROID_KEYSTORE"
       - uses: actions/upload-artifact@v7
         with: { name: android, path: salida }
