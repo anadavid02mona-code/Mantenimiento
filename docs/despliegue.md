@@ -33,7 +33,7 @@ sudo ./despliegue/publicar.sh v1.0.0
 sudo systemctl enable --now mantenimiento-respaldo.timer
 ```
 
-Añada el bloque de [`despliegue/Caddyfile`](../despliegue/Caddyfile) al Caddyfile del servidor y aplíquelo sin cortar los otros sitios:
+Copie [`despliegue/Caddyfile`](../despliegue/Caddyfile) como `/etc/caddy/sitios/aca-mantenimiento.caddy` (el Caddyfile principal importa esa carpeta) y aplíquelo sin cortar los otros sitios:
 
 ```bash
 sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
@@ -57,6 +57,14 @@ sudo -u mantenimiento env DEMO_CREDENCIALES=/var/lib/mantenimiento/credenciales-
 ## 4. Actualizar y volver atrás
 
 `publicar.sh` compila en una carpeta nueva, copia la base, aplica las migraciones y cambia de versión. Si la API no responde, vuelve a la versión anterior. Las migraciones no se deshacen solas: si una fuera incompatible, restaure la copia.
+
+Mientras el repositorio sea privado, el servidor no puede clonarlo sin una credencial. En vez de guardarla allí, se sube un paquete desde su computador y se publica desde él:
+
+```bash
+git bundle create mantenimiento.bundle desarrollo
+scp mantenimiento.bundle root@SERVIDOR:/root/
+ssh root@SERVIDOR "REPO=/root/mantenimiento.bundle bash /opt/mantenimiento/actual/despliegue/publicar.sh desarrollo"
+```
 
 ## 5. Copias de seguridad
 
