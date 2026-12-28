@@ -1,0 +1,25 @@
+{
+  "name": "@mantenimiento/api", "version": "1.0.0", "private": true, "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env src/servidor.ts",
+    "build": "prisma generate && esbuild src/servidor.ts src/crear-admin.ts prisma/seed.ts --bundle --platform=node --format=esm --target=node22 --outdir=dist --outbase=. --packages=external --alias:@mantenimiento/shared=../../packages/shared/src/index.ts",
+    "start": "node dist/src/servidor.js",
+    "generate": "prisma generate",
+    "migrate": "prisma migrate deploy",
+    "migrate:dev": "prisma migrate dev",
+    "seed": "tsx --env-file=.env prisma/seed.ts",
+    "admin": "tsx --env-file=.env src/crear-admin.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@mantenimiento/shared": "1.0.0", "@prisma/client": "^6.19.3", "argon2": "^0.45.0", "cookie-parser": "^1.4.7", "cors": "^2.8.5",
+    "exceljs": "^4.4.0", "express": "^5.1.0", "express-rate-limit": "^8.0.0", "helmet": "^8.1.0", "jsonwebtoken": "^9.0.2", "multer": "^2.0.2",
+    "nodemailer": "^7.0.0", "pdfkit": "^0.21.0", "prisma": "^6.19.3", "qrcode": "^1.5.4", "swagger-ui-dist": "^5.29.0", "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9", "@types/cors": "^2.8.19", "@types/express": "^5.0.3", "@types/jsonwebtoken": "^9.0.10", "@types/multer": "^2.0.0",
+    "@types/node": "^24.0.0", "@types/nodemailer": "^7.0.0", "@types/pdfkit": "^0.17.0", "@types/qrcode": "^1.5.5", "@types/supertest": "^6.0.3",
+    "esbuild": "^0.25.0", "supertest": "^7.1.0", "tsx": "^4.20.0", "typescript": "^5.9.3", "vitest": "^3.2.7"
+  }
+}
