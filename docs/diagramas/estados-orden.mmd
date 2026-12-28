@@ -1,0 +1,18 @@
+stateDiagram-v2
+  direction LR
+  state "En proceso" as EN_PROCESO
+  state "En espera de repuesto" as ESPERA
+  [*] --> Pendiente
+  Pendiente --> Asignada: administrador asigna
+  Asignada --> EN_PROCESO: técnico inicia
+  EN_PROCESO --> ESPERA: falta repuesto
+  ESPERA --> EN_PROCESO: reanuda
+  EN_PROCESO --> Finalizada: diagnóstico, actividad y lista
+  Finalizada --> Cerrada: administrador, con firma
+  Finalizada --> EN_PROCESO: administrador reabre
+  Pendiente --> Cancelada
+  Asignada --> Cancelada
+  EN_PROCESO --> Cancelada
+  ESPERA --> Cancelada
+  Cerrada --> [*]
+  Cancelada --> [*]

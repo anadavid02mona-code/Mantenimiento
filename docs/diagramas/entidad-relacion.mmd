@@ -1,0 +1,253 @@
+erDiagram
+  usuario {
+    Int id PK
+    String nombre
+    String correo UK
+    String clave_hash
+    Rol rol
+    String telefono
+    Int area_id
+    Boolean activo
+    Int intentos_fallidos
+    DateTime bloqueado_hasta
+    DateTime creado_en
+  }
+  area |o--o{ usuario : "area"
+  sesion {
+    String id PK
+    Int usuario_id
+    String token_hash UK
+    String token_anterior UK
+    DateTime rotado_en
+    String cliente
+    DateTime expira_en
+    DateTime revocada_en
+    DateTime creado_en
+  }
+  usuario ||--o{ sesion : "usuario"
+  recuperacion_clave {
+    Int id PK
+    Int usuario_id
+    String token_hash UK
+    DateTime expira_en
+    DateTime usado_en
+  }
+  usuario ||--o{ recuperacion_clave : "usuario"
+  sede {
+    Int id PK
+    String nombre UK
+    String ciudad
+    String direccion
+    Boolean activo
+  }
+  area {
+    Int id PK
+    String nombre
+    Int sede_id
+    Boolean activo
+  }
+  sede ||--o{ area : "sede"
+  tipo_equipo {
+    Int id PK
+    String nombre UK
+  }
+  equipo {
+    Int id PK
+    String codigo UK
+    String serial UK
+    String qr_token UK
+    Int tipo_id
+    String marca
+    String modelo
+    String cpu
+    Int ram_gb
+    Int disco_gb
+    String sistema_operativo
+    Int responsable_id
+    Int area_id
+    EstadoEquipo estado
+    DateTime fecha_compra
+    DateTime garantia_hasta
+    String observaciones
+    DateTime creado_en
+    DateTime actualizado_en
+  }
+  tipo_equipo ||--o{ equipo : "tipo"
+  usuario |o--o{ equipo : "responsable"
+  area ||--o{ equipo : "area"
+  archivo {
+    String id PK
+    CategoriaArchivo categoria
+    String nombre
+    String mime
+    Int tamano
+    Int equipo_id
+    Int orden_id
+    Int subido_por_id
+    DateTime creado_en
+  }
+  equipo |o--o{ archivo : "equipo"
+  orden |o--o{ archivo : "orden"
+  usuario ||--o{ archivo : "subidoPor"
+  orden {
+    Int id PK
+    TipoOrden tipo
+    Prioridad prioridad
+    EstadoOrden estado
+    String titulo
+    String descripcion
+    Int equipo_id
+    Int tecnico_id
+    Int creada_por_id
+    Int solicitud_id UK
+    Int programacion_id
+    DateTime fecha_programada
+    Int plantilla_id
+    DateTime fecha_limite
+    DateTime creada_en
+    DateTime iniciada_en
+    DateTime finalizada_en
+    DateTime cerrada_en
+    String diagnostico
+    Decimal costo_mano_obra
+    String recibido_por
+    DateTime actualizada_en
+  }
+  equipo ||--o{ orden : "equipo"
+  usuario |o--o{ orden : "tecnico"
+  usuario |o--o{ orden : "creadaPor"
+  solicitud |o--o| orden : "solicitud"
+  programacion |o--o{ orden : "programacion"
+  plantilla_checklist |o--o{ orden : "plantilla"
+  historial_orden {
+    Int id PK
+    Int orden_id
+    EstadoOrden desde
+    EstadoOrden hacia
+    String comentario
+    Int usuario_id
+    DateTime creado_en
+  }
+  orden ||--o{ historial_orden : "orden"
+  usuario |o--o{ historial_orden : "usuario"
+  actividad_orden {
+    Int id PK
+    Int orden_id
+    String descripcion
+    Int minutos
+    Int usuario_id
+    DateTime creado_en
+  }
+  orden ||--o{ actividad_orden : "orden"
+  usuario ||--o{ actividad_orden : "usuario"
+  plantilla_checklist {
+    Int id PK
+    String nombre UK
+    Int tipo_equipo_id
+    Boolean activo
+  }
+  tipo_equipo ||--o{ plantilla_checklist : "tipoEquipo"
+  item_checklist {
+    Int id PK
+    Int plantilla_id
+    Int posicion
+    String texto
+    Boolean obligatorio
+    Boolean activo
+  }
+  plantilla_checklist ||--o{ item_checklist : "plantilla"
+  respuesta_checklist {
+    Int orden_id
+    Int item_id
+    Boolean cumple
+    String observacion
+  }
+  orden ||--o{ respuesta_checklist : "orden"
+  item_checklist ||--o{ respuesta_checklist : "item"
+  programacion {
+    Int id PK
+    String grupo
+    String nombre
+    String descripcion
+    Int equipo_id
+    Int tecnico_id
+    Int plantilla_id
+    Int frecuencia_valor
+    UnidadFrecuencia frecuencia_unidad
+    Int dia_ancla
+    DateTime proxima_fecha
+    Int anticipacion_dias
+    Boolean activa
+    DateTime creada_en
+  }
+  equipo ||--o{ programacion : "equipo"
+  usuario |o--o{ programacion : "tecnico"
+  plantilla_checklist |o--o{ programacion : "plantilla"
+  solicitud {
+    Int id PK
+    Int equipo_id
+    Int reportada_por_id
+    String titulo
+    String descripcion
+    EstadoSolicitud estado
+    String motivo_rechazo
+    DateTime creada_en
+  }
+  equipo ||--o{ solicitud : "equipo"
+  usuario ||--o{ solicitud : "reportadaPor"
+  repuesto {
+    Int id PK
+    String codigo UK
+    String nombre
+    String unidad
+    Int existencias
+    Int stock_minimo
+    Decimal costo_unitario
+    Boolean activo
+  }
+  movimiento_repuesto {
+    Int id PK
+    Int repuesto_id
+    TipoMovimiento tipo
+    Int cantidad
+    Int saldo
+    Decimal costo_unitario
+    String motivo
+    Int orden_id
+    Int usuario_id
+    DateTime creado_en
+  }
+  repuesto ||--o{ movimiento_repuesto : "repuesto"
+  orden |o--o{ movimiento_repuesto : "orden"
+  usuario ||--o{ movimiento_repuesto : "usuario"
+  notificacion {
+    Int id PK
+    Int usuario_id
+    String clave
+    String tipo
+    String titulo
+    String mensaje
+    Int orden_id
+    DateTime leida_en
+    DateTime creada_en
+  }
+  usuario ||--o{ notificacion : "usuario"
+  auditoria {
+    Int id PK
+    Int usuario_id
+    String accion
+    String entidad
+    String entidad_id
+    Json detalle
+    String ip
+    DateTime creada_en
+  }
+  usuario |o--o{ auditoria : "usuario"
+  peticion_idempotente {
+    String clave
+    Int usuario_id
+    String ruta
+    Int estado_http
+    Json respuesta
+    DateTime creada_en
+  }

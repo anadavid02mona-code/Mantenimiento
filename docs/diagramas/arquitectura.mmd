@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph Clientes
+    W["Web<br/>React + Vite<br/>administrador, técnico y usuario"]
+    D["Escritorio Windows<br/>Electron + React<br/>detecta el computador"]
+    M["Móvil Android<br/>React Native + Expo<br/>técnico, con y sin conexión"]
+  end
+  subgraph Servidor
+    A["API REST<br/>Node.js + Express<br/>reglas de negocio y permisos"]
+    B[("PostgreSQL<br/>base de datos central")]
+    F[/"Carpeta de archivos<br/>fotos y firmas"/]
+  end
+  W -- "HTTPS / JSON" --> A
+  D -- "HTTPS / JSON" --> A
+  M -- "HTTPS / JSON<br/>cola con Idempotency-Key" --> A
+  A -- "Prisma, consultas parametrizadas" --> B
+  A --> F
+  D -. "PowerShell / CIM, solo lectura" .-> H["Hardware del equipo"]
+  M -. "SQLite" .-> L[("Copia local<br/>órdenes y cola")]

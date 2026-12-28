@@ -1,0 +1,23 @@
+sequenceDiagram
+  actor U as Usuario (web)
+  actor A as Administrador (web)
+  actor T as Técnico (móvil)
+  participant API as API
+  participant BD as PostgreSQL
+  U->>API: POST /solicitudes
+  API->>BD: guarda y avisa a los administradores
+  A->>API: POST /solicitudes/:id/convertir
+  API->>BD: crea la orden ASIGNADA y avisa al técnico
+  T->>API: GET /ordenes/para-trabajar
+  API-->>T: órdenes completas (copia en SQLite)
+  Note over T: Sin conexión: diagnóstico, actividades,<br/>repuestos, fotos y firma quedan en la cola
+  T->>API: al volver la señal, cada cambio con Idempotency-Key
+  API->>BD: valida estado, permiso y existencias en una transacción
+  alt Se rechaza un cambio
+    API-->>T: 409 con el motivo, el técnico decide
+  else Aceptado
+    API-->>T: orden actualizada, FINALIZADA
+  end
+  A->>API: POST /ordenes/:id/estado (CERRADA)
+  API->>BD: exige firma, guarda historial y auditoría
+  API-->>U: notificación de cierre

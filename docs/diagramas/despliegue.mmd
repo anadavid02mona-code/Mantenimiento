@@ -1,0 +1,12 @@
+flowchart TB
+  N["Navegador"] & X["App de escritorio<br/>.exe"] & Y["App móvil<br/>.apk"] -- "HTTPS 443" --> C
+  subgraph VPS["VPS Contabo · Linux · aca-mantenimiento.raizclara.com"]
+    C["Caddy<br/>certificado HTTPS y proxy inverso"]
+    C -- "/" --> E[/"Archivos de la web"/]
+    C -- "/api · 127.0.0.1:4000" --> A["mantenimiento-api<br/>servicio systemd, se reinicia solo"]
+    A --> P[("PostgreSQL<br/>solo acceso local")]
+    A --> U[/"/var/lib/mantenimiento<br/>fotos y firmas"/]
+    R["Copia diaria<br/>temporizador systemd"] --> P
+    R --> U
+  end
+  G["GitHub Actions"] -- "compila y publica" --> L["GitHub Releases<br/>.exe y .apk"]

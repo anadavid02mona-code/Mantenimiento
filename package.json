@@ -14,6 +14,7 @@
     "eslint": "^9.36.0",
     "eslint-plugin-react-hooks": "^6.0.0",
     "globals": "^16.4.0",
+    "mermaid": "^13.0.0",
     "playwright-core": "^1.66.1",
     "typescript-eslint": "^8.45.0"
   },
@@ -36,6 +37,7 @@
     "iconos": "node scripts/iconos.mjs",
     "e2e:escritorio": "node e2e/escritorio.mjs",
     "exportar:movil": "node scripts/exportar-movil.mjs",
-    "llave:android": "node scripts/crear-llave-android.mjs"
+    "llave:android": "node scripts/crear-llave-android.mjs",
+    "documentos": "node scripts/documentos.mjs"
   }
 }

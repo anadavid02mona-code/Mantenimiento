@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph shared["packages/shared"]
+    E["Esquemas zod"] ~~~ T["Máquina de estados"] ~~~ C["Cliente HTTP"]
+  end
+  subgraph web["apps/web"]
+    WP["Páginas"] --> WC["Componentes y sesión"]
+  end
+  subgraph desktop["apps/desktop"]
+    DV["Ventana"] --> DP["Puente (preload)"] --> DM["Proceso principal"] --> DD["Detección"]
+  end
+  subgraph mobile["apps/mobile"]
+    MP["Pantallas"] --> MD["Datos y cola"] --> MS["Sincronización"]
+  end
+  subgraph api["apps/api"]
+    R["Rutas<br/>permiso y validación"] --> K["Controladores"] --> S["Servicios<br/>reglas de negocio"] --> P["Repositorios"] --> DB[("PostgreSQL")]
+  end
+  DV -. "reutiliza pantallas" .-> WP
+  web --> shared
+  desktop --> shared
+  mobile --> shared
+  api --> shared
+  shared == "/api" ==> R
