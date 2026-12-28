@@ -1,0 +1,56 @@
+name: Pruebas
+on:
+  push: { branches: [main, desarrollo] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "pruebas-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5433:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run generate -w @mantenimiento/api
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  recorrido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_HOST_AUTH_METHOD: trust, POSTGRES_DB: mantenimiento }
+        ports: ["5433:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm, cache-dependency-path: "**/package-lock.json" }
+      - run: npm ci && npm ci --prefix apps/mobile
+      - name: Pruebas y tipos del móvil
+        run: npm run generate -w @mantenimiento/api && npx vitest run --root apps/mobile && npm run typecheck --prefix apps/mobile
+      - name: Base de datos y servidores
+        run: |
+          sed "s/^JWT_SECRETO=.*/JWT_SECRETO=$(openssl rand -hex 48)/; s#^CORS_ORIGENES=.*#CORS_ORIGENES=http://localhost:5173,http://localhost:8081#" apps/api/.env.example > apps/api/.env
+          npm run db:migrate && npm run db:seed
+          npm run dev:api > api.log 2>&1 &
+          npm run dev:web > web.log 2>&1 &
+          npm run exportar:movil
+          curl --retry 20 --retry-connrefused --retry-delay 1 -sf http://localhost:4000/api/salud
+        env: { DATABASE_URL: "postgresql://postgres@127.0.0.1:5433/mantenimiento" }
+      - run: npm run e2e:movil
+        env: { NAVEGADOR: chrome }
+      - if: always()
+        uses: actions/upload-artifact@v5
+        with: { name: capturas, path: e2e/capturas }
