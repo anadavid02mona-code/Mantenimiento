@@ -1,0 +1,22 @@
+{
+  "name": "mantenimiento",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gestión de mantenimiento de equipos de cómputo: API, web, escritorio y móvil",
+  "workspaces": ["packages/shared", "apps/api", "apps/web", "apps/desktop"],
+  "devDependencies": { "@eslint/js": "^9.36.0", "eslint": "^9.36.0", "eslint-plugin-react-hooks": "^6.0.0", "globals": "^16.4.0", "typescript-eslint": "^8.45.0" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "db:local": "node scripts/db-local.mjs start",
+    "db:local:stop": "node scripts/db-local.mjs stop",
+    "db:migrate": "npm run migrate -w @mantenimiento/api",
+    "db:seed": "npm run seed -w @mantenimiento/api",
+    "dev:api": "npm run dev -w @mantenimiento/api",
+    "dev:web": "npm run dev -w @mantenimiento/web",
+    "dev:desktop": "npm run dev -w @mantenimiento/desktop",
+    "lint": "eslint .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build -w @mantenimiento/api && npm run build -w @mantenimiento/web"
+  }
+}
