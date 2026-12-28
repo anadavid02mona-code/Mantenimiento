@@ -1,0 +1,20 @@
+[Unit]
+Description=API de Mantenimiento
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=mantenimiento
+WorkingDirectory=/opt/mantenimiento/actual/apps/api
+EnvironmentFile=/etc/mantenimiento/api.env
+ExecStart=/usr/bin/env node dist/src/servidor.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/mantenimiento
+
+[Install]
+WantedBy=multi-user.target

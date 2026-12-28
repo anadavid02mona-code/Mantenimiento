@@ -1,0 +1,8 @@
+[Unit]
+Description=Copia de seguridad de Mantenimiento
+
+[Service]
+Type=oneshot
+User=mantenimiento
+EnvironmentFile=/etc/mantenimiento/api.env
+ExecStart=/opt/mantenimiento/actual/despliegue/respaldo.sh
