@@ -5,7 +5,7 @@ import type { UsuarioSesion } from '../../nucleo/autenticacion';
 import { conflicto } from '../../nucleo/errores';
 import { prisma } from '../../nucleo/prisma';
 import { obtener as obtenerEquipo } from '../equipos/equipos.servicio';
-import { administradores, crear as notificar } from '../notificaciones/notificaciones.repositorio';
+import { gestores, crear as notificar } from '../notificaciones/notificaciones.repositorio';
 import { crearOrden, obtener as obtenerOrden } from '../ordenes/ordenes.servicio';
 import * as repo from './solicitudes.repositorio';
 
@@ -17,7 +17,7 @@ export async function crear(u: UsuarioSesion, d: z.output<typeof solicitudEsquem
   if (equipo.estado === 'DADO_DE_BAJA') throw conflicto('El equipo está dado de baja');
   return prisma.$transaction(async (tx) => {
     const s = await repo.crear({ ...d, reportadaPorId: u.id }, tx);
-    await notificar(await administradores(tx), { clave: `sol-${s.id}`, tipo: 'SOLICITUD', titulo: 'Nueva solicitud de falla', mensaje: `${equipo.codigo}: ${s.titulo}` }, tx);
+    await notificar(await gestores(tx), { clave: `sol-${s.id}`, tipo: 'SOLICITUD', titulo: 'Nueva solicitud de falla', mensaje: `${equipo.codigo}: ${s.titulo}` }, tx);
     await auditar(u.id, 'CREAR', 'solicitud', s.id, { equipo: equipo.codigo }, tx);
     return s;
   });

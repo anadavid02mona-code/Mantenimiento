@@ -4,7 +4,7 @@ import { auditar } from '../../nucleo/auditar';
 import type { UsuarioSesion } from '../../nucleo/autenticacion';
 import { conflicto, noEncontrado } from '../../nucleo/errores';
 import { prisma, type Db } from '../../nucleo/prisma';
-import { administradores, crear as notificar } from '../notificaciones/notificaciones.repositorio';
+import { gestores, crear as notificar } from '../notificaciones/notificaciones.repositorio';
 import * as repo from './repuestos.repositorio';
 
 export { listar, movimientos } from './repuestos.repositorio';
@@ -41,7 +41,7 @@ export async function mover(
   if (saldo < 0) throw conflicto(`Existencias insuficientes de ${r.nombre}: hay ${r.existencias}`);
   const m = await repo.guardarMovimiento({ repuestoId, tipo, cantidad: cambio, saldo, costoUnitario, motivo, ordenId, usuarioId: u.id }, db);
   if (cambio < 0 && saldo <= r.stockMinimo && r.existencias > r.stockMinimo) {
-    await notificar(await administradores(db), {
+    await notificar(await gestores(db), {
       clave: `stock-${r.id}-${m.id}`, tipo: 'STOCK', titulo: 'Repuesto con existencias bajas', mensaje: `${r.nombre} (${r.codigo}): quedan ${saldo}, el mínimo es ${r.stockMinimo}`,
     }, db);
   }

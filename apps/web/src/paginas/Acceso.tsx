@@ -11,7 +11,7 @@ function Panel({ titulo, detalle, children }: { titulo: string; detalle: string;
   return (
     <main className="flex min-h-screen items-center justify-center p-4">
       <div className="tarjeta w-full max-w-sm p-6">
-        <div className="mb-5 flex items-center gap-3"><img src="/icono.svg" alt="" className="h-10 w-10" /><span className="text-lg font-semibold text-marca-700">Mantenimiento</span></div>
+        <div className="mb-5 flex items-center gap-3"><img src="/icono.svg" alt="" className="h-10 w-10" /><span className="text-lg font-semibold leading-tight text-marca-700">SIGTEC<span className="block text-xs font-normal text-tinta-suave">Gestión de mantenimiento tecnológico</span></span></div>
         <h1>{titulo}</h1><p className="mb-4 mt-1 text-tinta-suave">{detalle}</p>{children}
       </div>
     </main>

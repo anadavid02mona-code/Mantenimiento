@@ -1,4 +1,4 @@
-import { aISO, deISO, hoyColombia, numeroOrden } from '@mantenimiento/shared';
+import { aISO, deISO, gestiona, hoyColombia, numeroOrden } from '@mantenimiento/shared';
 import type { UsuarioSesion } from '../../nucleo/autenticacion';
 import { prisma } from '../../nucleo/prisma';
 import { visiblePara } from '../equipos/equipos.repositorio';
@@ -22,12 +22,12 @@ export async function tablero(u: UsuarioSesion, c: Consulta) {
     return { rol: u.rol, equipos, enMantenimiento, solicitudes: solicitudes.map((s) => ({ estado: s.estado, total: s._count })), recientes };
   }
 
-  const admin = u.rol === 'ADMINISTRADOR';
-  const f: repo.Filtro = { desde: inicioDia(desde), hasta: finDia(hasta), hoy, sedeId: c.sedeId, tecnicoId: admin ? c.tecnicoId : u.id };
+  const gestor = gestiona(u.rol);
+  const f: repo.Filtro = { desde: inicioDia(desde), hasta: finDia(hasta), hoy, sedeId: c.sedeId, tecnicoId: gestor ? c.tecnicoId : u.id };
   const [pendientes, cumplimiento, horas, porEstado, porMes, masFallas, proximos, vencidas] = await Promise.all([
     repo.pendientes(f), repo.cumplimiento(f), repo.tiempoReparacion(f), repo.porEstado(f), repo.porMes(f), repo.masFallas(f), repo.proximos(f), repo.vencidas(f),
   ]);
-  const gestion = admin && (await Promise.all([repo.equipos(f), repo.costo(f), repo.cargaPorTecnico(f), repo.stockBajo(), prisma.solicitud.count({ where: { estado: 'PENDIENTE' } })]));
+  const gestion = gestor && (await Promise.all([repo.equipos(f), repo.costo(f), repo.cargaPorTecnico(f), repo.stockBajo(), prisma.solicitud.count({ where: { estado: 'PENDIENTE' } })]));
   return {
     rol: u.rol, periodo: { desde, hasta }, ...pendientes,
     cumplimientoPreventivo: cumplimiento.programados ? Math.round((cumplimiento.cumplidos / cumplimiento.programados) * 100) : null, preventivos: cumplimiento,

@@ -4,12 +4,12 @@ import * as repo from './notificaciones.repositorio';
 
 export { listar, marcarLeidas } from './notificaciones.repositorio';
 
-/** Avisa a técnicos y administradores de las órdenes por vencer (7, 3 y 1 día, y hoy) y de las vencidas (una vez por semana). */
+/** Avisa a técnicos, supervisores y administradores de las órdenes por vencer (7, 3 y 1 día, y hoy) y de las vencidas (una vez por semana). */
 export async function avisarVencimientos(hoy = hoyColombia()) {
   const ordenes = await prisma.orden.findMany({
     where: { estado: { in: [...ESTADOS_ABIERTOS] }, fechaLimite: { lte: sumarDias(hoy, 7) } }, include: { equipo: { select: { codigo: true } } },
   });
-  const admins = await repo.administradores();
+  const admins = await repo.gestores();
   for (const o of ordenes) {
     const dias = diasEntre(hoy, o.fechaLimite!);
     const hito = hitoDeAviso(dias);

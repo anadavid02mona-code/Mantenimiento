@@ -1,10 +1,10 @@
-import { ESTADOS_ABIERTOS, deISO, hoyColombia, sumarDias, type EstadoOrden, type Prioridad, type TipoOrden } from '@mantenimiento/shared';
+import { ESTADOS_ABIERTOS, deISO, gestiona, hoyColombia, sumarDias, type EstadoOrden, type Prioridad, type TipoOrden } from '@mantenimiento/shared';
 import type { UsuarioSesion } from '../../nucleo/autenticacion';
 import { contiene, prisma, saltar, Prisma, type Db } from '../../nucleo/prisma';
 
-/** Administrador: todas. Técnico: las asignadas a él. Usuario: las que salieron de sus solicitudes. */
+/** Administrador y supervisor: todas. Técnico: las asignadas a él. Usuario: las que salieron de sus solicitudes. */
 export function visiblePara(u: UsuarioSesion): Prisma.OrdenWhereInput {
-  if (u.rol === 'ADMINISTRADOR') return {};
+  if (gestiona(u.rol)) return {};
   return u.rol === 'TECNICO' ? { tecnicoId: u.id } : { solicitud: { reportadaPorId: u.id } };
 }
 

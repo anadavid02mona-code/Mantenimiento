@@ -7,7 +7,7 @@
 - **¿Por qué TypeScript en todo?** El grupo aprende un solo lenguaje, y las validaciones se comparten entre servidor y clientes.
 - **¿Por qué React, Electron y React Native?** Los tres usan la misma forma de construir pantallas. El escritorio reutiliza varias pantallas de la web; el móvil tiene las suyas, porque el trabajo del técnico es distinto.
 - **¿Por qué el móvil guarda una cola?** Un técnico puede estar en un sótano sin señal. En vez de guardar "cómo quedó la orden", se guarda "qué hizo", y eso se envía en orden cuando se puede.
-- **¿Por qué el técnico finaliza y el administrador cierra?** Son dos responsabilidades: una persona hace el trabajo y otra lo revisa.
+- **¿Por qué el técnico finaliza y el supervisor cierra?** Son dos responsabilidades: una persona hace el trabajo y otra lo revisa.
 
 ## Dónde está cada cosa
 
@@ -31,7 +31,7 @@
 4. **¿Qué es un JWT y cuánto dura?** Un texto firmado por el servidor que identifica la sesión. Dura 15 minutos. Se renueva con otro token que cambia en cada uso y que se puede anular al salir.
 5. **¿Cómo evitan que dos técnicos usen el último repuesto?** La transacción bloquea la fila del repuesto. El segundo espera, lee el valor ya actualizado y recibe "existencias insuficientes". Además, la base prohíbe existencias negativas.
 6. **¿Qué ocurre si el móvil envía dos veces el mismo cambio?** Cada cambio tiene un identificador único. La API lo reconoce y devuelve la respuesta anterior sin repetir nada.
-7. **¿Y si, mientras el técnico estaba sin conexión, el administrador canceló la orden?** La API rechaza los cambios porque ese estado no los permite. El móvil muestra el motivo y el técnico decide si los descarta. El servidor siempre tiene la última palabra.
+7. **¿Y si, mientras el técnico estaba sin conexión, el supervisor canceló la orden?** La API rechaza los cambios porque ese estado no los permite. El móvil muestra el motivo y el técnico decide si los descarta. El servidor siempre tiene la última palabra.
 8. **¿Cómo evitan preventivos duplicados?** La programación se bloquea mientras se procesa, y la base exige que programación y fecha sean únicas. Aunque la tarea corra dos veces, hay una sola orden por ciclo.
 9. **¿Qué pasa con un preventivo mensual que cae el 31?** Se guarda el día original. En febrero usa el último día del mes y en marzo vuelve al 31.
 10. **¿Cómo evitan la inyección SQL?** Prisma envía los valores separados de la consulta (consultas parametrizadas). Además, zod valida cada dato antes de llegar ahí.

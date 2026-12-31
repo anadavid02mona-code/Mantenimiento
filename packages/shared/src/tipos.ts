@@ -62,13 +62,13 @@ export interface TableroUsuario {
   recientes: { id: number; titulo: string; estado: EstadoSolicitud; creadaEn: string; equipo: { codigo: string }; orden: { id: number; estado: EstadoOrden } | null }[];
 }
 export interface TableroPersonal {
-  rol: 'ADMINISTRADOR' | 'TECNICO'; periodo: { desde: string; hasta: string }; abiertas: number; vencidas: number;
+  rol: 'ADMINISTRADOR' | 'SUPERVISOR' | 'TECNICO'; periodo: { desde: string; hasta: string }; abiertas: number; vencidas: number;
   cumplimientoPreventivo: number | null; preventivos: { programados: number; cumplidos: number }; horasReparacion: number | null;
   porEstado: { estado: EstadoOrden; total: number }[]; porMes: { mes: string; preventivo: number; correctivo: number }[];
   masFallas: { id: number; codigo: string; equipo: string; fallas: number }[];
   proximos: { id: number; nombre: string; proximaFecha: string; equipo: { id: number; codigo: string }; tecnico: { nombre: string } | null }[];
   vencidasLista: { id: number; numero: string; titulo: string; fechaLimite: string; equipo: { codigo: string } }[];
-  // Solo administrador
+  // Solo administrador y supervisor
   equipos?: { total: number; operativos: number; enMantenimiento: number }; costo?: number;
   cargaPorTecnico?: { id: number; tecnico: string; abiertas: number; terminadas: number }[];
   stockBajo?: { id: number; nombre: string; existencias: number; stockMinimo: number }[]; solicitudesPendientes?: number;

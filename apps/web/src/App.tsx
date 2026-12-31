@@ -1,4 +1,4 @@
-import type { Rol } from '@mantenimiento/shared';
+import { PERSONAL, type Rol } from '@mantenimiento/shared';
 import { Suspense, lazy } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router';
 import { Cargando, Falla, Vacio } from './componentes/ui';
@@ -30,7 +30,7 @@ export function App() {
     return <Routes><Route path="/recuperar" element={<Recuperar />} /><Route path="/restablecer" element={<Restablecer />} /><Route path="*" element={<Entrar />} /></Routes>;
   }
   const solo = (roles: Rol[], pagina: React.ReactNode) => (roles.includes(usuario.rol) ? pagina : <NoExiste />);
-  const personal: Rol[] = ['ADMINISTRADOR', 'TECNICO'], admin: Rol[] = ['ADMINISTRADOR'];
+  const admin: Rol[] = ['ADMINISTRADOR'];
   return (
     <Routes>
       <Route path="/restablecer" element={<Restablecer />} />
@@ -41,10 +41,10 @@ export function App() {
         <Route path="ordenes" element={<Ordenes />} />
         <Route path="ordenes/:id" element={<DetalleOrden />} />
         <Route path="solicitudes" element={<Solicitudes />} />
-        <Route path="preventivos" element={solo(personal, <Preventivos />)} />
+        <Route path="preventivos" element={solo(PERSONAL, <Preventivos />)} />
         <Route path="checklists" element={solo(admin, <Checklists />)} />
-        <Route path="repuestos" element={solo(personal, <Repuestos />)} />
-        <Route path="reportes" element={solo(personal, <Reportes />)} />
+        <Route path="repuestos" element={solo(PERSONAL, <Repuestos />)} />
+        <Route path="reportes" element={solo(PERSONAL, <Reportes />)} />
         <Route path="usuarios" element={solo(admin, <Usuarios />)} />
         <Route path="sedes" element={solo(admin, <Catalogos />)} />
         <Route path="auditoria" element={solo(admin, <Auditoria />)} />

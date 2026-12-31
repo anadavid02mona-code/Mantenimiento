@@ -1,4 +1,4 @@
-import { consulta, movimientoEsquema, repuestoEsquema, type Movimiento, type Pagina, type Repuesto } from '@mantenimiento/shared';
+import { consulta, gestiona, movimientoEsquema, repuestoEsquema, type Movimiento, type Pagina, type Repuesto } from '@mantenimiento/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { ArrowLeftRight, History, Pencil, Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -10,19 +10,19 @@ import { useFiltros, useFormulario } from '../lib/ganchos';
 import { useSesion } from '../lib/sesion';
 
 export function Repuestos() {
-  const admin = useSesion().usuario.rol === 'ADMINISTRADOR';
+  const gestor = gestiona(useSesion().usuario.rol);
   const { filtros, poner } = useFiltros();
   const [d, setD] = useState<{ modo: 'editar' | 'mover' | 'historial'; r?: Repuesto } | null>(null);
   const q = useQuery({ queryKey: ['repuestos', filtros], queryFn: () => api.obtener<Pagina<Repuesto>>(`/api/repuestos${consulta(filtros)}`), placeholderData: keepPreviousData });
   const cerrar = () => setD(null);
   return (
     <>
-      <Encabezado titulo="Repuestos" detalle="Existencias del inventario">{admin && <Boton icono={Plus} onClick={() => setD({ modo: 'editar' })}>Nuevo repuesto</Boton>}</Encabezado>
+      <Encabezado titulo="Repuestos" detalle="Existencias del inventario">{gestor && <Boton icono={Plus} onClick={() => setD({ modo: 'editar' })}>Nuevo repuesto</Boton>}</Encabezado>
       <div className="mb-3 flex flex-wrap items-center gap-3"><Buscador valor={filtros.buscar} alCambiar={(buscar) => poner({ buscar })} texto="Código o nombre" /><Casilla rotulo="Solo existencias bajas" checked={filtros.bajos === 'true'} onChange={(v) => poner({ bajos: v ? 'true' : '' })} /></div>
       <Tabla q={q} vacio="No hay repuestos con estos filtros." alPaginar={(pagina) => poner({ pagina })} columnas={[
         { titulo: 'Código', ver: (r) => r.codigo }, { titulo: 'Repuesto', ver: (r) => <span className="flex flex-wrap items-center gap-2">{r.nombre}{!r.activo && <Insignia valor="CANCELADA" texto="Inactivo" />}{r.activo && r.existencias <= r.stockMinimo && <Insignia valor="ALTA" texto="Stock bajo" />}</span> },
         { titulo: 'Existencias', derecha: true, ver: (r) => r.existencias }, { titulo: 'Mínimo', derecha: true, ver: (r) => r.stockMinimo }, { titulo: 'Costo unitario', derecha: true, ver: (r) => dinero(r.costoUnitario) },
-        ...(admin ? [{ titulo: 'Acciones', ver: (r: Repuesto) => <span className="flex"><BotonIcono icono={ArrowLeftRight} titulo={`Entrada, salida o ajuste de ${r.nombre}`} onClick={() => setD({ modo: 'mover', r })} /><BotonIcono icono={History} titulo={`Movimientos de ${r.nombre}`} onClick={() => setD({ modo: 'historial', r })} /><BotonIcono icono={Pencil} titulo={`Editar ${r.nombre}`} onClick={() => setD({ modo: 'editar', r })} /></span> }] : []),
+        ...(gestor ? [{ titulo: 'Acciones', ver: (r: Repuesto) => <span className="flex"><BotonIcono icono={ArrowLeftRight} titulo={`Entrada, salida o ajuste de ${r.nombre}`} onClick={() => setD({ modo: 'mover', r })} /><BotonIcono icono={History} titulo={`Movimientos de ${r.nombre}`} onClick={() => setD({ modo: 'historial', r })} /><BotonIcono icono={Pencil} titulo={`Editar ${r.nombre}`} onClick={() => setD({ modo: 'editar', r })} /></span> }] : []),
       ]} />
       {d?.modo === 'editar' && <Editar r={d.r} alCerrar={cerrar} />}{d?.modo === 'mover' && <Mover r={d.r!} alCerrar={cerrar} />}{d?.modo === 'historial' && <Historial r={d.r!} alCerrar={cerrar} />}
     </>

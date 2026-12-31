@@ -42,8 +42,8 @@ jobs:
         working-directory: apps/mobile/android
       - name: Comprueba la firma
         run: |
-          mkdir -p salida && cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk salida/Mantenimiento-Android.apk
-          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs salida/Mantenimiento-Android.apk | tee firma.txt
+          mkdir -p salida && cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk salida/SIGTEC-Android.apk
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs salida/SIGTEC-Android.apk | tee firma.txt
           if [ "$ANDROID_KEY_ALIAS" != prueba ]; then grep -q "CN=Mantenimiento" firma.txt || { echo "::error::El APK no quedó firmado con la llave definitiva"; exit 1; }; fi
           rm -f "$ANDROID_KEYSTORE"
       - uses: actions/upload-artifact@v7
@@ -58,7 +58,7 @@ jobs:
         with: { name: android, path: salida }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
-        with: { api-level: 34, arch: x86_64, target: google_apis, script: bash scripts/probar-apk.sh salida/Mantenimiento-Android.apk }
+        with: { api-level: 34, arch: x86_64, target: google_apis, script: bash scripts/probar-apk.sh salida/SIGTEC-Android.apk }
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: emulador, path: captura-android.png }
@@ -83,6 +83,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with: { path: salida, merge-multiple: true }
       - run: |
-          cd salida && rm -f captura-android.png && mv Mantenimiento-Escritorio-*.exe Mantenimiento-Escritorio.exe && sha256sum Mantenimiento-* > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Mantenimiento $GITHUB_REF_NAME" --generate-notes ./*
+          cd salida && rm -f captura-android.png && mv SIGTEC-Escritorio-*.exe SIGTEC-Escritorio.exe && sha256sum SIGTEC-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "SIGTEC $GITHUB_REF_NAME" --generate-notes ./*
         env: { GH_TOKEN: "${{ github.token }}" }

@@ -1,4 +1,4 @@
-// Recorrido completo con navegador real: web (usuario y administrador) + móvil (técnico, con y sin conexión).
+// Recorrido completo con navegador real: web (usuario y supervisor) + móvil (técnico, con y sin conexión).
 // Requiere la API y la web en marcha y el móvil exportado: npm run e2e:movil
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright-core';
@@ -25,10 +25,10 @@ try {
   await u.getByText(titulo).waitFor();
   verificar(await u.getByRole('link', { name: 'Usuarios' }).count() === 0, 'el usuario no ve opciones de administración');
 
-  paso('Web: el administrador la convierte en orden y asigna al técnico');
+  paso('Web: el supervisor la convierte en orden y asigna al técnico');
   const a = actual = await sesion();
   await a.goto(`${WEB}/solicitudes?estado=PENDIENTE`);
-  await entrar(a, 'ADMINISTRADOR');
+  await entrar(a, 'SUPERVISOR');
   await a.getByRole('row', { name: new RegExp(titulo) }).getByRole('button', { name: 'Crear orden' }).click();
   await a.getByLabel('Prioridad').selectOption('ALTA');
   await a.getByRole('dialog').getByLabel('Técnico').selectOption({ label: 'Carlos Técnico' });
@@ -84,7 +84,7 @@ try {
   await m.waitForFunction(() => JSON.parse(localStorage['movil:cola']).length === 0, null, { timeout: 15_000 });
   verificar(true, 'la cola quedó vacía');
 
-  paso('Web: el administrador revisa y cierra');
+  paso('Web: el supervisor revisa y cierra');
   await a.reload();
   await a.getByText('Memoria insuficiente').waitFor();
   for (const t of ['Cambio de memoria', 'Memoria RAM 8 GB DDR4', 'Marta Usuaria']) verificar(await a.getByText(t).count() > 0, `aparece «${t}»`);

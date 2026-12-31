@@ -1,4 +1,4 @@
--- Mantenimiento: creación completa de la base de datos (PostgreSQL 14 o superior).
+-- SIGTEC: creación completa de la base de datos (PostgreSQL 14 o superior).
 -- Archivo generado con "npm run documentos" a partir de las migraciones; no lo edite a mano.
 -- Uso: createdb mantenimiento && psql -v ON_ERROR_STOP=1 -d mantenimiento -f database/crear-base.sql
 BEGIN;
@@ -544,5 +544,9 @@ ALTER TABLE movimiento_repuesto ADD CONSTRAINT movimiento_saldo_no_negativo CHEC
 ALTER TABLE orden ADD CONSTRAINT orden_costo_no_negativo CHECK (costo_mano_obra >= 0);
 ALTER TABLE orden ADD CONSTRAINT orden_estado_con_tecnico CHECK (estado IN ('PENDIENTE', 'CANCELADA') OR tecnico_id IS NOT NULL);
 ALTER TABLE programacion ADD CONSTRAINT programacion_frecuencia_positiva CHECK (frecuencia_valor > 0 AND anticipacion_dias >= 0);
+
+-- Migración 20261231000000_rol_supervisor
+-- Rol que gestiona órdenes, solicitudes, preventivos y repuestos, sin acceso a la configuración.
+ALTER TYPE "Rol" ADD VALUE 'SUPERVISOR' BEFORE 'TECNICO';
 
 COMMIT;

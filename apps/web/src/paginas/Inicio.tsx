@@ -1,4 +1,4 @@
-import { consulta, etiqueta, ESTADOS_ORDEN, type Opcion, type Sede, type Tablero, type TableroPersonal, type TableroUsuario } from '@mantenimiento/shared';
+import { consulta, gestiona, etiqueta, ESTADOS_ORDEN, type Opcion, type Sede, type Tablero, type TableroPersonal, type TableroUsuario } from '@mantenimiento/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { AlertTriangle, CheckCircle2, MessageSquareWarning, Plus } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -15,20 +15,20 @@ const AZUL = '#2a78d6', NARANJA = '#eb6834', EJE = { fontSize: 12, fill: '#5b667
 export default function Inicio() {
   const { usuario } = useSesion();
   const { filtros, poner } = useFiltros();
-  const admin = usuario.rol === 'ADMINISTRADOR';
+  const gestor = gestiona(usuario.rol);
   const q = useQuery({ queryKey: ['tablero', filtros], queryFn: () => api.obtener<Tablero>(`/api/tablero${consulta(filtros)}`), placeholderData: keepPreviousData, refetchInterval: 60_000 });
-  const sedes = useQuery({ queryKey: ['sedes'], queryFn: () => api.obtener<Sede[]>('/api/sedes'), enabled: admin });
-  const tecnicos = useQuery({ queryKey: ['tecnicos'], queryFn: () => api.obtener<Opcion[]>('/api/usuarios/opciones?rol=TECNICO'), enabled: admin });
+  const sedes = useQuery({ queryKey: ['sedes'], queryFn: () => api.obtener<Sede[]>('/api/sedes'), enabled: gestor });
+  const tecnicos = useQuery({ queryKey: ['tecnicos'], queryFn: () => api.obtener<Opcion[]>('/api/usuarios/opciones?rol=TECNICO'), enabled: gestor });
   return (
     <>
-      <Encabezado titulo={`Hola, ${usuario.nombre.split(' ')[0]}`} detalle={{ ADMINISTRADOR: 'Estado general del mantenimiento', TECNICO: 'Su trabajo asignado', USUARIO: 'Sus equipos y reportes de fallas' }[usuario.rol]}>
+      <Encabezado titulo={`Hola, ${usuario.nombre.split(' ')[0]}`} detalle={{ ADMINISTRADOR: 'Estado general del mantenimiento', SUPERVISOR: 'Estado general del mantenimiento', TECNICO: 'Su trabajo asignado', USUARIO: 'Sus equipos y reportes de fallas' }[usuario.rol]}>
         {usuario.rol === 'USUARIO' && <Link to="/solicitudes?nueva=1" className="inline-flex min-h-9 items-center gap-2 rounded-md bg-marca-700 px-3 font-medium text-white hover:bg-marca-800"><Plus size={16} aria-hidden />Reportar falla</Link>}
       </Encabezado>
       <Consulta q={q}>{(d) => (d.rol === 'USUARIO' ? <DeUsuario d={d} /> : <>
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <Entrada rotulo="Desde" type="date" value={d.periodo.desde} max={d.periodo.hasta} onChange={(e) => poner({ desde: e.target.value })} />
           <Entrada rotulo="Hasta" type="date" value={d.periodo.hasta} min={d.periodo.desde} onChange={(e) => poner({ hasta: e.target.value })} />
-          {admin && <><Selector rotulo="Sede" vacio="Todas" opciones={sedes.data ?? []} value={filtros.sedeId ?? ''} onChange={(e) => poner({ sedeId: e.target.value })} />
+          {gestor && <><Selector rotulo="Sede" vacio="Todas" opciones={sedes.data ?? []} value={filtros.sedeId ?? ''} onChange={(e) => poner({ sedeId: e.target.value })} />
             <Selector rotulo="Técnico" vacio="Todos" opciones={tecnicos.data ?? []} value={filtros.tecnicoId ?? ''} onChange={(e) => poner({ tecnicoId: e.target.value })} /></>}
           {Object.keys(filtros).length > 0 && <Boton variante="texto" onClick={() => poner({ desde: '', hasta: '', sedeId: '', tecnicoId: '' })}>Quitar filtros</Boton>}
         </div>

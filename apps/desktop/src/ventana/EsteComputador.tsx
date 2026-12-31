@@ -31,7 +31,7 @@ export function EsteComputador() {
   return <>
     <Encabezado titulo="Este computador" detalle="Registre o actualice este equipo sin escribir sus características">{estado && <Boton variante="secundario" icono={ScanSearch} cargando={leyendo} onClick={() => void detectar()}>Detectar de nuevo</Boton>}</Encabezado>
     {error && <div className="mb-4"><Alerta>{error}</Alerta></div>}
-    {!permitido ? <Tarjeta><p>Solo los técnicos y administradores pueden registrar equipos. Usted puede <Link to="/solicitudes?nueva=1" className="enlace">reportar una falla</Link>.</p></Tarjeta>
+    {!permitido ? <Tarjeta><p>Solo los técnicos, supervisores y administradores pueden registrar equipos. Usted puede <Link to="/solicitudes?nueva=1" className="enlace">reportar una falla</Link>.</p></Tarjeta>
       : !estado ? <Tarjeta className="mx-auto max-w-xl text-center"><MonitorCheck size={40} className="mx-auto mb-3 text-marca-600" aria-hidden /><h2>¿Permite leer las características de este computador?</h2>
         <p className="mb-2 mt-2">Se consultarán la marca, el modelo, el número de serie, el procesador, la memoria, el disco y el sistema operativo.</p><p className="mb-4 text-tinta-suave">No se leen archivos ni programas, y nada se envía hasta que usted lo confirme. Solo se busca si el número de serie ya está registrado.</p>
         <Boton icono={ScanSearch} cargando={leyendo} onClick={() => void detectar()}>Permitir y detectar</Boton></Tarjeta>

@@ -55,7 +55,7 @@ function Hoja({ titulo, alCerrar, children }: { titulo: string; alCerrar(): void
 function Comentario({ hacia, sinFirma, alCerrar, alAceptar }: { hacia: EstadoOrden; sinFirma: boolean; alCerrar(): void; alAceptar(t?: string): void }) {
   const [t, setT] = useState('');
   const obligatorio = hacia === 'EN_ESPERA_REPUESTO';
-  return <Hoja titulo={obligatorio ? 'Esperar repuesto' : 'Finalizar orden'} alCerrar={alCerrar}>{!obligatorio && <Text style={e.texto}>{sinFirma ? 'La orden no tiene firma de recibido. Pídala antes de finalizar: sin ella no se podrá cerrar.' : 'La orden saldrá de su lista y el administrador podrá cerrarla.'}</Text>}<Campo rotulo={obligatorio ? 'Qué repuesto falta' : 'Comentario (opcional)'} value={t} onChangeText={setT} maxLength={500} multiline /><Boton texto="Confirmar" disabled={obligatorio && !t.trim()} onPress={() => alAceptar(t.trim() || undefined)} /></Hoja>;
+  return <Hoja titulo={obligatorio ? 'Esperar repuesto' : 'Finalizar orden'} alCerrar={alCerrar}>{!obligatorio && <Text style={e.texto}>{sinFirma ? 'La orden no tiene firma de recibido. Pídala antes de finalizar: sin ella no se podrá cerrar.' : 'La orden saldrá de su lista y el supervisor podrá cerrarla.'}</Text>}<Campo rotulo={obligatorio ? 'Qué repuesto falta' : 'Comentario (opcional)'} value={t} onChangeText={setT} maxLength={500} multiline /><Boton texto="Confirmar" disabled={obligatorio && !t.trim()} onPress={() => alAceptar(t.trim() || undefined)} /></Hoja>;
 }
 function PedirFirma({ o, alCerrar }: { o: OrdenLocal; alCerrar(): void }) {
   const { encolar } = useDatos();

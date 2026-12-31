@@ -1,8 +1,8 @@
-# Mantenimiento
+# SIGTEC
 
-Sistema para administrar el mantenimiento de los equipos de cómputo de una organización: inventario, fallas reportadas, órdenes de trabajo, mantenimientos preventivos y repuestos. Tiene tres aplicaciones (web, escritorio y móvil) que comparten una sola API y una sola base de datos, así que un cambio hecho en una se ve en las demás.
+**Sistema Integral de Gestión Tecnológica: módulo de gestión de mantenimiento.** Sirve para administrar el mantenimiento de los equipos de cómputo de una organización: inventario, fallas reportadas, órdenes de trabajo, mantenimientos preventivos y repuestos. Tiene tres aplicaciones (web, escritorio y móvil) que comparten una sola API y una sola base de datos, así que un cambio hecho en una se ve en las demás.
 
-Proyecto académico de Ingeniería de Sistemas.
+Proyecto ACA de Arquitectura de Software, Ingeniería de Sistemas.
 
 | Entrega | Dónde |
 |---|---|
@@ -18,7 +18,7 @@ Proyecto académico de Ingeniería de Sistemas.
 
 ## Qué hace cada aplicación
 
-- **Web:** todos los módulos. El administrador gestiona usuarios, sedes, áreas, equipos, órdenes, listas de chequeo, preventivos con calendario, repuestos, reportes en PDF y Excel, y auditoría. El técnico atiende sus órdenes. El usuario reporta fallas y sigue sus solicitudes.
+- **Web:** todos los módulos. El supervisor crea, asigna y cierra órdenes, y gestiona equipos, preventivos con calendario, repuestos y reportes en PDF y Excel. El administrador puede hacer lo mismo y además configura usuarios, sedes, áreas y listas de chequeo, y consulta la auditoría. El técnico atiende sus órdenes. El usuario reporta fallas y sigue sus solicitudes.
 - **Escritorio (Windows):** gestión de equipos, órdenes y solicitudes. Además detecta, con permiso de la persona, la marca, el modelo, el serial, el procesador, la memoria, el disco y el sistema operativo del computador, y lo registra o actualiza en el inventario.
 - **Móvil (Android):** para el técnico. Ve sus órdenes, escanea el QR del equipo, responde la lista de chequeo, usa repuestos, toma fotos y recoge la firma. Funciona sin conexión y envía los cambios cuando vuelve la señal.
 
@@ -67,7 +67,7 @@ Copie `apps/api/.env.example` como `apps/api/.env` y escriba en `JWT_SECRETO` el
 node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
-Luego cree las tablas y los datos ficticios (3 usuarios, 25 equipos y 40 órdenes):
+Luego cree las tablas y los datos ficticios (4 usuarios, 25 equipos y 40 órdenes):
 
 ```bash
 npm run generate -w @mantenimiento/api
@@ -75,7 +75,7 @@ npm run db:migrate
 npm run db:seed
 ```
 
-Las contraseñas de las tres cuentas se generan al azar y quedan en `apps/api/credenciales-demo.txt`, que no se sube a Git.
+Las contraseñas de las cuatro cuentas se generan al azar y quedan en `apps/api/credenciales-demo.txt`, que no se sube a Git.
 
 **API y web**, cada una en su terminal. La web abre en <http://localhost:5173> y la documentación en <http://localhost:4000/api/docs>:
 
@@ -140,7 +140,10 @@ npm run e2e:escritorio
 
 ## Integrantes
 
-Pendiente: agregar los nombres del grupo.
+- Erika Cristina Suarez Ortiz
+- Nancy Johanna Ochoa Albarracín
+- Luis Carlos Gómez
+- Ana Milena David Mona
 
 ## Origen
 

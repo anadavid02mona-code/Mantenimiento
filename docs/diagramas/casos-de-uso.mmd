@@ -1,11 +1,14 @@
 flowchart LR
   U(["Usuario"]):::actor
   T(["Técnico"]):::actor
+  V(["Supervisor"]):::actor
   A(["Administrador"]):::actor
   S(["Reloj del servidor"]):::actor
   U --> U1("Reportar una falla") & U2("Consultar sus solicitudes")
   T --> T1("Atender órdenes asignadas") & T2("Escanear el QR de un equipo") & T3("Trabajar sin conexión") & T4("Detectar y registrar un computador")
   T1 -. incluye .-> T5("Responder lista de chequeo") & T6("Usar repuestos") & T7("Tomar fotos y firma")
-  A --> A1("Convertir solicitud en orden") & A2("Asignar, cerrar o cancelar") & A3("Programar preventivos") & A4("Administrar equipos y repuestos") & A5("Administrar usuarios, áreas y sedes") & A6("Ver tablero, reportes y auditoría") & T4
+  V --> A1("Crear órdenes y convertir solicitudes") & A2("Asignar, cerrar o cancelar") & A3("Programar preventivos") & A4("Administrar equipos y repuestos") & A6("Ver tablero y reportes") & T4
+  A --> A5("Administrar usuarios, áreas y sedes") & A7("Definir listas de chequeo") & A8("Consultar la auditoría")
+  A -. "también puede todo lo del" .-> V
   S --> S1("Generar órdenes preventivas") & S2("Avisar vencimientos")
   classDef actor fill:#1f4e79,color:#fff,stroke:#12304b

@@ -1,5 +1,5 @@
 // Recorrido de la aplicación de escritorio real (Electron) contra la API local.
-// Requiere la API en marcha y el escritorio compilado. Para probar el instalado: EJECUTABLE=ruta\Mantenimiento.exe
+// Requiere la API en marcha y el escritorio compilado. Para probar el instalado: EJECUTABLE=ruta\SIGTEC.exe
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

@@ -1,4 +1,4 @@
-import { ESTADOS_SOLICITUD, PRIORIDADES, consulta, convertirSolicitudEsquema, rechazarSolicitudEsquema, solicitudEsquema, type OrdenDetalle, type Pagina, type Solicitud } from '@mantenimiento/shared';
+import { ESTADOS_SOLICITUD, PRIORIDADES, consulta, gestiona, convertirSolicitudEsquema, rechazarSolicitudEsquema, solicitudEsquema, type OrdenDetalle, type Pagina, type Solicitud } from '@mantenimiento/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -15,18 +15,18 @@ export function Solicitudes() {
   const { usuario } = useSesion();
   const { filtros: { nueva, equipo, codigo, ...filtros }, poner } = useFiltros();
   const [atender, setAtender] = useState<{ s: Solicitud; modo: 'convertir' | 'rechazar' } | null>(null);
-  const admin = usuario.rol === 'ADMINISTRADOR';
+  const gestor = gestiona(usuario.rol);
   const q = useQuery({ queryKey: ['solicitudes', filtros], queryFn: () => api.obtener<Pagina<Solicitud>>(`/api/solicitudes${consulta(filtros)}`), placeholderData: keepPreviousData });
   return (
     <>
-      <Encabezado titulo="Solicitudes de falla" detalle={admin ? 'Reportes de los usuarios por convertir en órdenes' : 'Sus reportes y el estado en que van'}><Boton icono={Plus} onClick={() => poner({ nueva: 1 })}>Reportar falla</Boton></Encabezado>
+      <Encabezado titulo="Solicitudes de falla" detalle={gestor ? 'Reportes de los usuarios por convertir en órdenes' : 'Sus reportes y el estado en que van'}><Boton icono={Plus} onClick={() => poner({ nueva: 1 })}>Reportar falla</Boton></Encabezado>
       <div className="mb-3 flex flex-wrap items-end gap-3"><Buscador valor={filtros.buscar} alCambiar={(buscar) => poner({ buscar })} texto="Título o equipo" /><Selector rotulo="Estado" vacio="Todos" opciones={ESTADOS_SOLICITUD} value={filtros.estado ?? ''} onChange={(e) => poner({ estado: e.target.value })} /></div>
       <Tabla q={q} vacio="No hay solicitudes." alPaginar={(pagina) => poner({ pagina })} columnas={[
         { titulo: 'Falla', ver: (s) => <><span className="font-medium">{s.titulo}</span><span className="block max-w-xl text-tinta-suave">{s.descripcion}</span>{s.motivoRechazo && <span className="block text-xs">Motivo del rechazo: {s.motivoRechazo}</span>}</> },
-        { titulo: 'Equipo', ver: (s) => <Link to={`/equipos/${s.equipo.id}`} className="enlace">{s.equipo.codigo}</Link> }, ...(admin ? [{ titulo: 'Reportada por', ver: (s: Solicitud) => s.reportadaPor.nombre }] : []),
+        { titulo: 'Equipo', ver: (s) => <Link to={`/equipos/${s.equipo.id}`} className="enlace">{s.equipo.codigo}</Link> }, ...(gestor ? [{ titulo: 'Reportada por', ver: (s: Solicitud) => s.reportadaPor.nombre }] : []),
         { titulo: 'Fecha', ver: (s) => <span className="whitespace-nowrap">{fechaHora(s.creadaEn)}</span> },
         { titulo: 'Estado', ver: (s) => (s.orden ? <span className="flex flex-col items-start gap-1"><Insignia valor={s.orden.estado} /><Link to={`/ordenes/${s.orden.id}`} className="enlace">Ver orden</Link></span> : <Insignia valor={s.estado} />) },
-        ...(admin ? [{ titulo: 'Acciones', ver: (s: Solicitud) => s.estado === 'PENDIENTE' && <span className="flex gap-1"><Boton onClick={() => setAtender({ s, modo: 'convertir' })}>Crear orden</Boton><Boton variante="secundario" onClick={() => setAtender({ s, modo: 'rechazar' })}>Rechazar</Boton></span> }] : []),
+        ...(gestor ? [{ titulo: 'Acciones', ver: (s: Solicitud) => s.estado === 'PENDIENTE' && <span className="flex gap-1"><Boton onClick={() => setAtender({ s, modo: 'convertir' })}>Crear orden</Boton><Boton variante="secundario" onClick={() => setAtender({ s, modo: 'rechazar' })}>Rechazar</Boton></span> }] : []),
       ]} />
       {nueva && <Nueva equipo={equipo} codigo={codigo} alCerrar={() => poner({ nueva: '', equipo: '', codigo: '' })} />}
       {atender?.modo === 'convertir' && <Convertir s={atender.s} alCerrar={() => setAtender(null)} />}{atender?.modo === 'rechazar' && <Rechazar s={atender.s} alCerrar={() => setAtender(null)} />}

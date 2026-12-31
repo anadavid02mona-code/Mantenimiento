@@ -79,7 +79,7 @@ function mostrar() { if (!ventana) return crearVentana(); if (ventana.isMinimize
 function crearVentana() {
   const segura = { contextIsolation: true, nodeIntegration: false, sandbox: true };
   ventana = new BrowserWindow({
-    width: 1240, height: 820, minWidth: 860, minHeight: 600, show: false, backgroundColor: '#f4f6f8', title: 'Mantenimiento', icon: join(__dirname, 'ventana', 'icono.png'),
+    width: 1240, height: 820, minWidth: 860, minHeight: 600, show: false, backgroundColor: '#f4f6f8', title: 'SIGTEC', icon: join(__dirname, 'ventana', 'icono.png'),
     webPreferences: { ...segura, preload: join(__dirname, 'puente.cjs') },
   });
   ventana.once('ready-to-show', () => ventana?.show());
@@ -108,7 +108,7 @@ else {
       { label: 'Ir a', submenu: [{ label: 'Este computador', accelerator: 'Ctrl+1', click: ir('/') }, { label: 'Equipos', accelerator: 'Ctrl+2', click: ir('/equipos') }, { label: 'Órdenes', accelerator: 'Ctrl+3', click: ir('/ordenes') }, { label: 'Solicitudes', accelerator: 'Ctrl+4', click: ir('/solicitudes') }, { type: 'separator' }, { label: 'Salir', role: 'quit' }] },
       { label: 'Edición', submenu: [{ label: 'Cortar', role: 'cut' }, { label: 'Copiar', role: 'copy' }, { label: 'Pegar', role: 'paste' }, { label: 'Seleccionar todo', role: 'selectAll' }] },
       { label: 'Ver', submenu: [{ label: 'Actualizar', role: 'reload' }, { label: 'Acercar', role: 'zoomIn' }, { label: 'Alejar', role: 'zoomOut' }, { label: 'Tamaño normal', role: 'resetZoom' }, { label: 'Pantalla completa', role: 'togglefullscreen' }] },
-      { label: 'Ayuda', submenu: [{ label: 'Acerca de', click: () => void dialog.showMessageBox({ type: 'info', title: 'Mantenimiento', message: `Mantenimiento ${app.getVersion()}`, detail: `Servidor: ${urlApi()}` }) }] },
+      { label: 'Ayuda', submenu: [{ label: 'Acerca de', click: () => void dialog.showMessageBox({ type: 'info', title: 'SIGTEC', message: `SIGTEC ${app.getVersion()}`, detail: `Servidor: ${urlApi()}` }) }] },
     ]));
     crearVentana();
     setInterval(() => void revisarAvisos(), 60_000);

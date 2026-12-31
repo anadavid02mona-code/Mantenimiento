@@ -1,5 +1,5 @@
 import {
-  ESTADOS_EN_TRABAJO, ESTADOS_ABIERTOS, aISO, deISO, etiqueta, faltaParaFinalizar, hoyColombia, numeroOrden, puedeTransicionar, transicionesPermitidas,
+  ESTADOS_EN_TRABAJO, ESTADOS_ABIERTOS, aISO, deISO, etiqueta, faltaParaFinalizar, gestiona, hoyColombia, numeroOrden, puedeTransicionar, transicionesPermitidas,
   type EstadoOrden, type actividadEsquema, type firmaEsquema, type ordenEditarEsquema, type ordenEsquema, type respuestasChecklistEsquema, type trabajoOrdenEsquema, type usoRepuestoEsquema,
 } from '@mantenimiento/shared';
 import { rm } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import { conflicto, invalido, noEncontrado, prohibido } from '../../nucleo/error
 import { prisma, type Db } from '../../nucleo/prisma';
 import { guardarImagen, rutaEnDisco } from '../archivos/archivos.servicio';
 import { activaPara } from '../checklists/checklists.repositorio';
-import { administradores, crear as notificar } from '../notificaciones/notificaciones.repositorio';
+import { gestores, crear as notificar } from '../notificaciones/notificaciones.repositorio';
 import { mover } from '../repuestos/repuestos.servicio';
 import * as repo from './ordenes.repositorio';
 
@@ -44,7 +44,7 @@ export function presentar(u: UsuarioSesion, o: repo.OrdenCompleta) {
     evidencias: archivos.filter((a) => a.categoria === 'EVIDENCIA'), firma: archivos.find((a) => a.categoria === 'FIRMA') ?? null,
     permisos: {
       estados: transicionesPermitidas(o.estado, u.rol), editarTrabajo: atiende && ESTADOS_EN_TRABAJO.includes(o.estado),
-      firmar: atiende && [...ESTADOS_EN_TRABAJO, 'FINALIZADA'].includes(o.estado), asignar: u.rol === 'ADMINISTRADOR' && ESTADOS_ABIERTOS.includes(o.estado),
+      firmar: atiende && [...ESTADOS_EN_TRABAJO, 'FINALIZADA'].includes(o.estado), asignar: gestiona(u.rol) && ESTADOS_ABIERTOS.includes(o.estado),
     },
   };
 }
@@ -128,7 +128,7 @@ export async function cambiarEstado(u: UsuarioSesion, id: number, hacia: EstadoO
   const r = await conOrden(u, id, async (o, tx) => {
     if (hacia === 'ASIGNADA') throw conflicto('Para asignar la orden seleccione un técnico');
     if (!puedeTransicionar(o.estado, hacia, u.rol)) {
-      if (puedeTransicionar(o.estado, hacia, 'ADMINISTRADOR')) throw prohibido(`Solo un administrador puede pasar la orden a ${etiqueta(hacia)}`);
+      if (puedeTransicionar(o.estado, hacia, 'ADMINISTRADOR')) throw prohibido(`Solo un supervisor o administrador puede pasar la orden a ${etiqueta(hacia)}`);
       throw conflicto(`La orden no puede pasar de ${etiqueta(o.estado)} a ${etiqueta(hacia)}`);
     }
     const reabre = o.estado === 'FINALIZADA' && hacia === 'EN_PROCESO';
@@ -152,7 +152,7 @@ export async function cambiarEstado(u: UsuarioSesion, id: number, hacia: EstadoO
     }
     const h = await repo.anotarHistorial({ ordenId: id, desde: o.estado, hacia, comentario, usuarioId: u.id }, tx);
     await actualizarEquipo(o, hacia, tx);
-    await notificar([...(await administradores(tx)), o.tecnicoId, o.solicitud?.reportadaPorId].filter((x) => x !== u.id), {
+    await notificar([...(await gestores(tx)), o.tecnicoId, o.solicitud?.reportadaPorId].filter((x) => x !== u.id), {
       clave: `estado-${id}-${h.id}`, tipo: 'ESTADO', ordenId: id, titulo: `Orden ${etiqueta(hacia).toLowerCase()}`, mensaje: `${numeroOrden(id)} (${o.equipo.codigo}): ${o.titulo}`,
     }, tx);
     await auditar(u.id, 'CAMBIAR_ESTADO', 'orden', id, { desde: o.estado, hacia, comentario }, tx);

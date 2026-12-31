@@ -1,4 +1,4 @@
-// Datos de demostración ficticios: 3 usuarios (uno por rol), 25 equipos y 40 órdenes repartidas en 7 meses.
+// Datos de demostración ficticios: 4 usuarios (uno por rol), 25 equipos y 40 órdenes repartidas en 7 meses.
 // Solo se ejecuta sobre una base sin equipos. Las contraseñas son al azar y quedan en credenciales-demo.txt (fuera de Git).
 import { hoyColombia, siguienteFecha, sumarDias } from '@mantenimiento/shared';
 import type { EstadoOrden, Prioridad } from '@prisma/client';
@@ -28,6 +28,7 @@ const [portatil, escritorio, impresora, servidor] = await prisma.tipoEquipo.crea
 
 const cuentas = [
   { nombre: 'Laura Administradora', correo: 'admin@demo.local', rol: 'ADMINISTRADOR' as const, areaId: areas[2]!.id },
+  { nombre: 'Sofía Supervisora', correo: 'supervisor@demo.local', rol: 'SUPERVISOR' as const, areaId: areas[2]!.id },
   { nombre: 'Carlos Técnico', correo: 'tecnico@demo.local', rol: 'TECNICO' as const, areaId: areas[2]!.id },
   { nombre: 'Marta Usuaria', correo: 'usuario@demo.local', rol: 'USUARIO' as const, areaId: areas[0]!.id },
 ];
@@ -38,7 +39,7 @@ for (const c of cuentas) {
   usuarios.push(await prisma.usuario.create({ data: { ...c, claveHash: await hashClave(clave) } }));
   lineas.push(`${c.rol.padEnd(14)} ${c.correo.padEnd(22)} ${clave}`);
 }
-const [admin, tecnico, usuaria] = usuarios;
+const [admin, supervisora, tecnico, usuaria] = usuarios;
 
 const puntos = {
   [portatil!.id]: ['Limpieza externa y del teclado', 'Revisión del estado de la batería', 'Revisión de temperatura y ventilador', 'Actualización del sistema operativo', 'Análisis de antivirus', 'Revisión de salud del disco'],
@@ -114,7 +115,7 @@ for (let i = 0; i < 40; i++) {
   const trabajada = terminada || ['EN_PROCESO', 'EN_ESPERA_REPUESTO'].includes(estado);
   const o = await prisma.orden.create({ data: {
     tipo: preventiva ? 'PREVENTIVO' : 'CORRECTIVO', prioridad: (preventiva ? 'MEDIA' : uno(['MEDIA', 'ALTA', 'CRITICA'])) as Prioridad, estado, titulo, descripcion, equipoId: equipo.id,
-    tecnicoId: conTecnico ? tecnico!.id : null, creadaPorId: admin!.id, plantillaId: plantilla?.id, creadaEn,
+    tecnicoId: conTecnico ? tecnico!.id : null, creadaPorId: supervisora!.id, plantillaId: plantilla?.id, creadaEn,
     fechaLimite: sumarDias(hoy, -diasAtras + (reciente ? uno([4, 9, 15, 20]) : uno([1, 3, 5]))),
     iniciadaEn: trabajada ? inicio : null, finalizadaEn: terminada ? fin : null, cerradaEn: estado === 'CERRADA' ? new Date(fin.getTime() + 5 * HORA) : null,
     diagnostico: trabajada ? diagnostico : null, costoManoObra: terminada ? entero(4, 14) * 10_000 : 0, recibidoPor: estado === 'CERRADA' ? usuaria!.nombre : null,
@@ -123,10 +124,10 @@ for (let i = 0; i < 40; i++) {
   } });
   const momentos: Partial<Record<EstadoOrden, Date>> = { ASIGNADA: new Date(creadaEn.getTime() + HORA), EN_PROCESO: inicio, EN_ESPERA_REPUESTO: new Date(inicio.getTime() + HORA), FINALIZADA: fin, CERRADA: new Date(fin.getTime() + 5 * HORA), CANCELADA: new Date(creadaEn.getTime() + 3 * HORA) };
   let desde: EstadoOrden = 'PENDIENTE';
-  await prisma.historialOrden.create({ data: { ordenId: o.id, hacia: 'PENDIENTE', usuarioId: admin!.id, creadoEn: creadaEn } });
+  await prisma.historialOrden.create({ data: { ordenId: o.id, hacia: 'PENDIENTE', usuarioId: supervisora!.id, creadoEn: creadaEn } });
   for (const hacia of camino[estado]) {
     const delTecnico = ['EN_PROCESO', 'EN_ESPERA_REPUESTO', 'FINALIZADA'].includes(hacia);
-    await prisma.historialOrden.create({ data: { ordenId: o.id, desde, hacia, usuarioId: delTecnico ? tecnico!.id : admin!.id, creadoEn: momentos[hacia], comentario: hacia === 'CANCELADA' ? 'Reporte repetido' : hacia === 'EN_ESPERA_REPUESTO' ? 'Se espera la llegada del repuesto' : null } });
+    await prisma.historialOrden.create({ data: { ordenId: o.id, desde, hacia, usuarioId: delTecnico ? tecnico!.id : supervisora!.id, creadoEn: momentos[hacia], comentario: hacia === 'CANCELADA' ? 'Reporte repetido' : hacia === 'EN_ESPERA_REPUESTO' ? 'Se espera la llegada del repuesto' : null } });
     desde = hacia;
   }
   if (terminada && indiceRepuesto !== null) {

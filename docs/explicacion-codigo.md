@@ -23,15 +23,15 @@ En la ruta es obligatorio declarar el acceso, de modo que no se puede olvidar. D
 
 ```ts
 // apps/api/src/modulos/ordenes/ordenes.rutas.ts
-m.ruta('post', '/:id/estado', { resumen: 'Cambiar estado', acceso: atiende, cuerpo: estadoOrdenEsquema }, c.cambiarEstado);
+m.ruta('post', '/:id/estado', { resumen: 'Cambiar estado', acceso: PERSONAL, cuerpo: estadoOrdenEsquema }, c.cambiarEstado);
 ```
 
-El flujo de la orden es una **máquina de estados**: una tabla que dice a qué estado se puede pasar y con qué rol. Lo que no está en la tabla está prohibido.
+El flujo de la orden es una **máquina de estados**: una tabla que dice a qué estado se puede pasar y con qué rol. Lo que no está en la tabla está prohibido. `PERSONAL` son el administrador, el supervisor y el técnico; `GESTION`, solo los dos primeros.
 
 ```ts
 // packages/shared/src/ordenes.ts
-EN_PROCESO: { EN_ESPERA_REPUESTO: ATIENDE, FINALIZADA: ATIENDE, CANCELADA: ADMIN },
-FINALIZADA: { CERRADA: ADMIN, EN_PROCESO: ADMIN },
+EN_PROCESO: { EN_ESPERA_REPUESTO: PERSONAL, FINALIZADA: PERSONAL, CANCELADA: GESTION },
+FINALIZADA: { CERRADA: GESTION, EN_PROCESO: GESTION },
 CERRADA: {},
 ```
 

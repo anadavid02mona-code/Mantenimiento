@@ -8,7 +8,7 @@ let e: Escenario;
 beforeAll(async () => { e = await escenario(); });
 
 it('toda ruta no pública rechaza peticiones sin sesión, y toda ruta con roles rechaza a los demás', async () => {
-  const clientes = { ADMINISTRADOR: e.admin, TECNICO: e.tecnico, USUARIO: e.usuario };
+  const clientes = { ADMINISTRADOR: e.admin, SUPERVISOR: e.supervisor, TECNICO: e.tecnico, USUARIO: e.usuario };
   for (const { metodo, ruta, def } of rutasDocumentadas) {
     if (def.acceso === 'publica') continue;
     const camino = ruta.replace(/:\w+/g, '999999');
@@ -33,6 +33,16 @@ describe('cada quien ve lo suyo', () => {
     expect((await e.tecnico2.get(`/ordenes/${id}`)).status).toBe(404);
     expect((await e.tecnico2.post(`/ordenes/${id}/estado`).send({ estado: 'EN_PROCESO' })).status).toBe(404);
     expect((await e.usuario.get(`/ordenes/${id}`)).status).toBe(404);
+  });
+  it('el supervisor crea y asigna órdenes, pero no administra cuentas ni sedes', async () => {
+    const r = await e.supervisor.post('/ordenes').send({ tipo: 'CORRECTIVO', titulo: 'Creada por supervisor', descripcion: 'No enciende', equipoId: e.ajeno.id });
+    expect(r.status).toBe(201);
+    expect((await e.supervisor.post(`/ordenes/${r.body.id}/asignar`).send({ tecnicoId: e.tecnico.id })).body.estado).toBe('ASIGNADA');
+    const avisos = (await e.tecnico.get('/notificaciones')).body.datos as { ordenId: number }[];
+    expect(avisos.some((n) => n.ordenId === r.body.id)).toBe(true);
+    expect((await e.supervisor.get('/tablero')).body.equipos.total).toBe(2);
+    expect((await e.supervisor.get('/usuarios')).status).toBe(403);
+    expect((await e.supervisor.post('/sedes').send({ nombre: 'Otra', ciudad: 'Cali' })).status).toBe(403);
   });
   it('el tablero del usuario no trae costos ni órdenes', async () => {
     const r = await e.usuario.get('/tablero');

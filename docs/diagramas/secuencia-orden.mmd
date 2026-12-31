@@ -1,11 +1,11 @@
 sequenceDiagram
   actor U as Usuario (web)
-  actor A as Administrador (web)
+  actor A as Supervisor (web)
   actor T as Técnico (móvil)
   participant API as API
   participant BD as PostgreSQL
   U->>API: POST /solicitudes
-  API->>BD: guarda y avisa a los administradores
+  API->>BD: guarda y avisa a los supervisores
   A->>API: POST /solicitudes/:id/convertir
   API->>BD: crea la orden ASIGNADA y avisa al técnico
   T->>API: GET /ordenes/para-trabajar

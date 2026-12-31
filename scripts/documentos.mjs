@@ -29,7 +29,7 @@ await writeFile(`${dir}/entidad-relacion.mmd`, `${er.join('\n')}\n`);
 // 2. Script SQL de creación: las migraciones en orden
 const migraciones = (await readdir('apps/api/prisma/migrations', { withFileTypes: true })).filter((d) => d.isDirectory()).map((d) => d.name).sort();
 const partes = await Promise.all(migraciones.map(async (m) => `-- Migración ${m}\n${(await readFile(`apps/api/prisma/migrations/${m}/migration.sql`, 'utf8')).trim()}\n`));
-await writeFile('database/crear-base.sql', `-- Mantenimiento: creación completa de la base de datos (PostgreSQL 14 o superior).\n-- Archivo generado con "npm run documentos" a partir de las migraciones; no lo edite a mano.\n-- Uso: createdb mantenimiento && psql -v ON_ERROR_STOP=1 -d mantenimiento -f database/crear-base.sql\nBEGIN;\n\n${partes.join('\n')}\nCOMMIT;\n`);
+await writeFile('database/crear-base.sql', `-- SIGTEC: creación completa de la base de datos (PostgreSQL 14 o superior).\n-- Archivo generado con "npm run documentos" a partir de las migraciones; no lo edite a mano.\n-- Uso: createdb mantenimiento && psql -v ON_ERROR_STOP=1 -d mantenimiento -f database/crear-base.sql\nBEGIN;\n\n${partes.join('\n')}\nCOMMIT;\n`);
 
 // 3. Imágenes
 const nav = await chromium.launch({ channel: process.env.NAVEGADOR ?? 'msedge' });

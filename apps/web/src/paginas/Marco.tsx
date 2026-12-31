@@ -1,4 +1,4 @@
-import { etiqueta, type Notificacion, type Rol } from '@mantenimiento/shared';
+import { PERSONAL as P, ROLES, etiqueta, type Notificacion, type Rol } from '@mantenimiento/shared';
 import { useQuery } from '@tanstack/react-query';
 import { Bell, Boxes, CalendarClock, ClipboardCheck, ClipboardList, FileBarChart, LayoutDashboard, LogOut, MapPin, Menu, MessageSquareWarning, Monitor, ScrollText, UserCircle, Users, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -8,8 +8,8 @@ import { api, consultas } from '../lib/api';
 import { fechaHora } from '../lib/formato';
 import { useSesion } from '../lib/sesion';
 
-const T: Rol[] = ['ADMINISTRADOR', 'TECNICO', 'USUARIO'], P: Rol[] = ['ADMINISTRADOR', 'TECNICO'], A: Rol[] = ['ADMINISTRADOR'];
-const MENU: [string, string, LucideIcon, Rol[]][] = [
+const T: readonly Rol[] = ROLES, A: Rol[] = ['ADMINISTRADOR'];
+const MENU: [string, string, LucideIcon, readonly Rol[]][] = [
   ['/', 'Inicio', LayoutDashboard, T], ['/equipos', 'Equipos', Monitor, T], ['/ordenes', 'Órdenes', ClipboardList, T], ['/solicitudes', 'Solicitudes', MessageSquareWarning, T],
   ['/preventivos', 'Preventivos', CalendarClock, P], ['/repuestos', 'Repuestos', Boxes, P], ['/reportes', 'Reportes', FileBarChart, P],
   ['/checklists', 'Listas de chequeo', ClipboardCheck, A], ['/sedes', 'Sedes y áreas', MapPin, A], ['/usuarios', 'Usuarios', Users, A], ['/auditoria', 'Auditoría', ScrollText, A],
@@ -25,7 +25,7 @@ export function Marco() {
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:p-2">Saltar al contenido</a>
       {menu && <button type="button" aria-label="Cerrar menú" className="fixed inset-0 z-30 bg-marca-900/40 lg:hidden" onClick={() => setMenu(false)} />}
       <aside className={`fixed inset-y-0 left-0 z-40 w-60 flex-col bg-marca-900 text-marca-100 lg:flex ${menu ? 'flex' : 'hidden'}`}>
-        <div className="flex h-14 items-center gap-2.5 px-4 font-semibold text-white"><img src="/icono.svg" alt="" className="h-8 w-8 rounded-lg ring-1 ring-white/20" />Mantenimiento
+        <div className="flex h-14 items-center gap-2.5 px-4 font-semibold text-white"><img src="/icono.svg" alt="" className="h-8 w-8 rounded-lg ring-1 ring-white/20" />SIGTEC
           <button type="button" aria-label="Cerrar menú" className="ml-auto p-2 lg:hidden" onClick={() => setMenu(false)}><X size={18} /></button>
         </div>
         <nav aria-label="Principal" className="flex-1 space-y-0.5 overflow-y-auto p-2">

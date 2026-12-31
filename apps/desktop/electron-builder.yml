@@ -1,8 +1,8 @@
 appId: com.raizclara.mantenimiento.escritorio
-productName: Mantenimiento
+productName: SIGTEC
 directories: { output: release, buildResources: recursos }
 files: [dist/**, package.json, "!node_modules"]
 npmRebuild: false
 electronLanguages: [es, es-419]
-win: { target: nsis, icon: recursos/icono.png, artifactName: "Mantenimiento-Escritorio-${version}.${ext}" }
+win: { target: nsis, icon: recursos/icono.png, artifactName: "SIGTEC-Escritorio-${version}.${ext}" }
 nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, installerLanguages: [es_ES], language: "3082", deleteAppDataOnUninstall: false }

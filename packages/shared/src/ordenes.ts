@@ -1,4 +1,4 @@
-import type { Rol } from './catalogos';
+import { GESTION, PERSONAL, type Rol } from './catalogos';
 
 export const ESTADOS_ORDEN = [
   'PENDIENTE', 'ASIGNADA', 'EN_PROCESO', 'EN_ESPERA_REPUESTO', 'FINALIZADA', 'CERRADA', 'CANCELADA',
@@ -10,19 +10,16 @@ export const ESTADOS_ABIERTOS: readonly EstadoOrden[] = ['PENDIENTE', 'ASIGNADA'
 /** Estados en los que el técnico puede registrar trabajo, repuestos y evidencias. */
 export const ESTADOS_EN_TRABAJO: readonly EstadoOrden[] = ['EN_PROCESO', 'EN_ESPERA_REPUESTO'];
 
-const ADMIN: Rol[] = ['ADMINISTRADOR'];
-const ATIENDE: Rol[] = ['ADMINISTRADOR', 'TECNICO'];
-
 /**
  * Máquina de estados de la orden: desde cada estado, a cuáles se puede pasar y
  * qué roles pueden hacerlo. Lo que no aparece aquí está prohibido.
  */
 export const TRANSICIONES: Record<EstadoOrden, Partial<Record<EstadoOrden, Rol[]>>> = {
-  PENDIENTE: { ASIGNADA: ADMIN, CANCELADA: ADMIN },
-  ASIGNADA: { EN_PROCESO: ATIENDE, CANCELADA: ADMIN },
-  EN_PROCESO: { EN_ESPERA_REPUESTO: ATIENDE, FINALIZADA: ATIENDE, CANCELADA: ADMIN },
-  EN_ESPERA_REPUESTO: { EN_PROCESO: ATIENDE, CANCELADA: ADMIN },
-  FINALIZADA: { CERRADA: ADMIN, EN_PROCESO: ADMIN },
+  PENDIENTE: { ASIGNADA: GESTION, CANCELADA: GESTION },
+  ASIGNADA: { EN_PROCESO: PERSONAL, CANCELADA: GESTION },
+  EN_PROCESO: { EN_ESPERA_REPUESTO: PERSONAL, FINALIZADA: PERSONAL, CANCELADA: GESTION },
+  EN_ESPERA_REPUESTO: { EN_PROCESO: PERSONAL, CANCELADA: GESTION },
+  FINALIZADA: { CERRADA: GESTION, EN_PROCESO: GESTION },
   CERRADA: {},
   CANCELADA: {},
 };

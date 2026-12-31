@@ -1,4 +1,4 @@
-import { ESTADOS_ORDEN, PRIORIDADES, TIPOS_ORDEN, consulta, ordenEsquema, type Opcion, type OrdenDetalle, type OrdenResumen, type Pagina, type Plantilla } from '@mantenimiento/shared';
+import { ESTADOS_ORDEN, PRIORIDADES, TIPOS_ORDEN, consulta, gestiona, ordenEsquema, type Opcion, type OrdenDetalle, type OrdenResumen, type Pagina, type Plantilla } from '@mantenimiento/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
@@ -16,18 +16,18 @@ export function Ordenes() {
   const { usuario } = useSesion();
   const { filtros, poner } = useFiltros();
   const [nueva, setNueva] = useState(false);
-  const admin = usuario.rol === 'ADMINISTRADOR';
-  const tecnicos = useTecnicos(admin);
+  const gestor = gestiona(usuario.rol);
+  const tecnicos = useTecnicos(gestor);
   const q = useQuery({ queryKey: ['ordenes', filtros], queryFn: () => api.obtener<Pagina<OrdenResumen>>(`/api/ordenes${consulta(filtros)}`), placeholderData: keepPreviousData });
   return (
     <>
-      <Encabezado titulo="Órdenes de trabajo" detalle={{ ADMINISTRADOR: 'Preventivas y correctivas', TECNICO: 'Órdenes asignadas a usted', USUARIO: 'Órdenes creadas a partir de sus reportes' }[usuario.rol]}>{admin && <Boton icono={Plus} onClick={() => setNueva(true)}>Nueva orden</Boton>}</Encabezado>
+      <Encabezado titulo="Órdenes de trabajo" detalle={{ ADMINISTRADOR: 'Preventivas y correctivas', SUPERVISOR: 'Preventivas y correctivas', TECNICO: 'Órdenes asignadas a usted', USUARIO: 'Órdenes creadas a partir de sus reportes' }[usuario.rol]}>{gestor && <Boton icono={Plus} onClick={() => setNueva(true)}>Nueva orden</Boton>}</Encabezado>
       <div className="mb-3 flex flex-wrap items-end gap-3">
         <Buscador valor={filtros.buscar} alCambiar={(buscar) => poner({ buscar })} texto="Número, título o equipo" />
         <Selector rotulo="Estado" vacio="Todos" opciones={ESTADOS_ORDEN} value={filtros.estado ?? ''} onChange={(e) => poner({ estado: e.target.value })} />
         <Selector rotulo="Tipo" vacio="Todos" opciones={TIPOS_ORDEN} value={filtros.tipo ?? ''} onChange={(e) => poner({ tipo: e.target.value })} />
         <Selector rotulo="Prioridad" vacio="Todas" opciones={PRIORIDADES} value={filtros.prioridad ?? ''} onChange={(e) => poner({ prioridad: e.target.value })} />
-        {admin && <Selector rotulo="Técnico" vacio="Todos" opciones={tecnicos} value={filtros.tecnicoId ?? ''} onChange={(e) => poner({ tecnicoId: e.target.value })} />}
+        {gestor && <Selector rotulo="Técnico" vacio="Todos" opciones={tecnicos} value={filtros.tecnicoId ?? ''} onChange={(e) => poner({ tecnicoId: e.target.value })} />}
         <Casilla rotulo="Abiertas" checked={filtros.abiertas === 'true'} onChange={(v) => poner({ abiertas: v ? 'true' : '' })} /><Casilla rotulo="Vencidas" checked={filtros.vencidas === 'true'} onChange={(v) => poner({ vencidas: v ? 'true' : '' })} />
       </div>
       <Tabla q={q} vacio="No hay órdenes con estos filtros." alPaginar={(pagina) => poner({ pagina })} columnas={[

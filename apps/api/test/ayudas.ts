@@ -35,12 +35,12 @@ export async function escenario() {
   const sede = await prisma.sede.create({ data: { nombre: 'Central', ciudad: 'Cali', areas: { create: [{ nombre: 'Ventas' }, { nombre: 'Bodega' }] } }, include: { areas: { orderBy: { id: 'asc' } } } });
   const [ventas, bodega] = sede.areas as unknown as [{ id: number }, { id: number }];
   const tipo = await prisma.tipoEquipo.create({ data: { nombre: 'Portátil' } });
-  await Promise.all([['admin', 'ADMINISTRADOR'], ['tecnico', 'TECNICO'], ['tecnico2', 'TECNICO'], ['usuario', 'USUARIO', ventas.id]].map(([n, r, a]) => crearUsuario(n as string, r as Rol, a as number)));
+  await Promise.all([['admin', 'ADMINISTRADOR'], ['supervisor', 'SUPERVISOR'], ['tecnico', 'TECNICO'], ['tecnico2', 'TECNICO'], ['usuario', 'USUARIO', ventas.id]].map(([n, r, a]) => crearUsuario(n as string, r as Rol, a as number)));
   const base = { tipoId: tipo.id, marca: 'Dell', modelo: 'Latitude' };
   const equipo = await prisma.equipo.create({ data: { ...base, codigo: 'PC-1', serial: 'S-1', areaId: ventas.id } });
   const ajeno = await prisma.equipo.create({ data: { ...base, codigo: 'PC-2', serial: 'S-2', areaId: bodega.id } });
-  const [admin, tecnico, tecnico2, usuario] = await Promise.all(['admin', 'tecnico', 'tecnico2', 'usuario'].map((n) => entrar(`${n}@prueba.co`))) as [Cliente, Cliente, Cliente, Cliente];
-  return { sede, ventas, bodega, tipo, equipo, ajeno, admin, tecnico, tecnico2, usuario };
+  const [admin, supervisor, tecnico, tecnico2, usuario] = await Promise.all(['admin', 'supervisor', 'tecnico', 'tecnico2', 'usuario'].map((n) => entrar(`${n}@prueba.co`))) as [Cliente, Cliente, Cliente, Cliente, Cliente];
+  return { sede, ventas, bodega, tipo, equipo, ajeno, admin, supervisor, tecnico, tecnico2, usuario };
 }
 export type Escenario = Awaited<ReturnType<typeof escenario>>;
 

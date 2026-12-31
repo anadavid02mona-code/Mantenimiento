@@ -1,6 +1,10 @@
 /** Valores fijos del dominio, iguales en la API y en los tres clientes. */
-export const ROLES = ['ADMINISTRADOR', 'TECNICO', 'USUARIO'] as const;
+export const ROLES = ['ADMINISTRADOR', 'SUPERVISOR', 'TECNICO', 'USUARIO'] as const;
 export type Rol = (typeof ROLES)[number];
+/** Quienes gestionan el mantenimiento: crean, asignan y cierran órdenes. La configuración es solo del administrador. */
+export const GESTION: Rol[] = ['ADMINISTRADOR', 'SUPERVISOR'];
+export const PERSONAL: Rol[] = [...GESTION, 'TECNICO'];
+export const gestiona = (rol: Rol) => GESTION.includes(rol);
 
 export const ESTADOS_EQUIPO = ['OPERATIVO', 'EN_MANTENIMIENTO', 'FUERA_DE_SERVICIO', 'DADO_DE_BAJA'] as const;
 export type EstadoEquipo = (typeof ESTADOS_EQUIPO)[number];
@@ -22,7 +26,7 @@ export type TipoMovimiento = (typeof TIPOS_MOVIMIENTO)[number];
 
 /** Texto para mostrar cada valor. */
 export const ETIQUETAS: Record<string, string> = {
-  ADMINISTRADOR: 'Administrador', TECNICO: 'Técnico', USUARIO: 'Usuario',
+  ADMINISTRADOR: 'Administrador', SUPERVISOR: 'Supervisor', TECNICO: 'Técnico', USUARIO: 'Usuario',
   OPERATIVO: 'Operativo', EN_MANTENIMIENTO: 'En mantenimiento', FUERA_DE_SERVICIO: 'Fuera de servicio', DADO_DE_BAJA: 'Dado de baja',
   PREVENTIVO: 'Preventivo', CORRECTIVO: 'Correctivo',
   BAJA: 'Baja', MEDIA: 'Media', ALTA: 'Alta', CRITICA: 'Crítica',

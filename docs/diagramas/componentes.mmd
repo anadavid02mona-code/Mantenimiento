@@ -1,22 +1,26 @@
 flowchart TB
   subgraph shared["packages/shared"]
+    direction LR
     E["Esquemas zod"] ~~~ T["Máquina de estados"] ~~~ C["Cliente HTTP"]
   end
   subgraph web["apps/web"]
+    direction LR
     WP["Páginas"] --> WC["Componentes y sesión"]
   end
   subgraph desktop["apps/desktop"]
+    direction LR
     DV["Ventana"] --> DP["Puente (preload)"] --> DM["Proceso principal"] --> DD["Detección"]
   end
   subgraph mobile["apps/mobile"]
+    direction LR
     MP["Pantallas"] --> MD["Datos y cola"] --> MS["Sincronización"]
   end
   subgraph api["apps/api"]
+    direction LR
     R["Rutas<br/>permiso y validación"] --> K["Controladores"] --> S["Servicios<br/>reglas de negocio"] --> P["Repositorios"] --> DB[("PostgreSQL")]
   end
-  DV -. "reutiliza pantallas" .-> WP
+  desktop -. "reutiliza pantallas" .-> web
   web --> shared
   desktop --> shared
   mobile --> shared
-  api --> shared
-  shared == "/api" ==> R
+  shared == "HTTPS /api" ==> api

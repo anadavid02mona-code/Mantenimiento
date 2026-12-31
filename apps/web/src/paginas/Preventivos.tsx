@@ -1,4 +1,4 @@
-import { UNIDADES_FRECUENCIA, aISO, consulta, deISO, etiqueta, programacionEditarEsquema, programacionEsquema, sumarDias, type Area, type Pagina, type Plantilla, type Programacion, type Sede } from '@mantenimiento/shared';
+import { UNIDADES_FRECUENCIA, aISO, consulta, gestiona, deISO, etiqueta, programacionEditarEsquema, programacionEsquema, sumarDias, type Area, type Pagina, type Plantilla, type Programacion, type Sede } from '@mantenimiento/shared';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { CalendarDays, ChevronLeft, ChevronRight, List, Pencil, Plus, RefreshCw } from 'lucide-react';
 import { useState } from 'react';
@@ -14,7 +14,7 @@ import { useTecnicos } from './Ordenes';
 const cada = (p: Programacion) => `Cada ${p.frecuenciaValor === 1 ? ({ DIAS: 'día', SEMANAS: 'semana', MESES: 'mes', ANIOS: 'año' })[p.frecuenciaUnidad] : `${p.frecuenciaValor} ${etiqueta(p.frecuenciaUnidad)}`}`;
 
 export function Preventivos() {
-  const admin = useSesion().usuario.rol === 'ADMINISTRADOR';
+  const gestor = gestiona(useSesion().usuario.rol);
   const { filtros: { vista, mes, ...filtros }, poner } = useFiltros();
   const [editar, setEditar] = useState<Programacion | 'nueva' | null>(null);
   const [generando, setGenerando] = useState(false);
@@ -25,21 +25,21 @@ export function Preventivos() {
     <>
       <Encabezado titulo="Mantenimiento preventivo" detalle="Las órdenes se generan solas antes de cada fecha">
         <Boton variante="secundario" icono={calendario ? List : CalendarDays} onClick={() => poner({ vista: calendario ? '' : 'calendario', mes: '' })}>{calendario ? 'Ver lista' : 'Ver calendario'}</Boton>
-        {admin && <><Boton variante="secundario" icono={RefreshCw} cargando={generando} onClick={() => void generar()}>Generar ahora</Boton><Boton icono={Plus} onClick={() => setEditar('nueva')}>Programar</Boton></>}
+        {gestor && <><Boton variante="secundario" icono={RefreshCw} cargando={generando} onClick={() => void generar()}>Generar ahora</Boton><Boton icono={Plus} onClick={() => setEditar('nueva')}>Programar</Boton></>}
       </Encabezado>
-      {calendario ? <Calendario mes={mes ?? hoy().slice(0, 7)} alCambiar={(m) => poner({ mes: m })} /> : <Lista filtros={filtros} poner={poner} admin={admin} alEditar={setEditar} />}
+      {calendario ? <Calendario mes={mes ?? hoy().slice(0, 7)} alCambiar={(m) => poner({ mes: m })} /> : <Lista filtros={filtros} poner={poner} gestor={gestor} alEditar={setEditar} />}
       {editar && <Formulario p={editar === 'nueva' ? undefined : editar} alCerrar={() => setEditar(null)} />}
     </>
   );
 }
-function Lista({ filtros, poner, admin, alEditar }: { filtros: Record<string, string | undefined>; poner(c: Record<string, string | number>): void; admin: boolean; alEditar(p: Programacion): void }) {
+function Lista({ filtros, poner, gestor, alEditar }: { filtros: Record<string, string | undefined>; poner(c: Record<string, string | number>): void; gestor: boolean; alEditar(p: Programacion): void }) {
   const f = { activas: 'true', ...filtros };
   const q = useQuery({ queryKey: ['programaciones', f], queryFn: () => api.obtener<Pagina<Programacion>>(`/api/programaciones${consulta(f)}`), placeholderData: keepPreviousData });
   return <>
     <div className="mb-3 flex flex-wrap items-end gap-3"><Buscador valor={filtros.buscar} alCambiar={(buscar) => poner({ buscar })} texto="Nombre o equipo" /><Selector rotulo="Mostrar" vacio={null} opciones={[{ id: 'true', nombre: 'Activas' }, { id: 'false', nombre: 'Inactivas' }]} value={f.activas} onChange={(e) => poner({ activas: e.target.value })} /></div>
     <Tabla q={q} vacio="No hay mantenimientos programados." alPaginar={(pagina) => poner({ pagina })} columnas={[
       { titulo: 'Equipo', ver: (p) => <><Link to={`/equipos/${p.equipo.id}`} className="enlace">{p.equipo.codigo}</Link><span className="block text-xs text-tinta-suave">{p.equipo.area.sede.nombre} / {p.equipo.area.nombre}</span></> }, { titulo: 'Mantenimiento', ver: (p) => p.nombre }, { titulo: 'Frecuencia', ver: cada },
-      { titulo: 'Próxima fecha', ver: (p) => <span className="whitespace-nowrap">{fecha(p.proximaFecha)}</span> }, { titulo: 'Técnico', ver: (p) => p.tecnico?.nombre ?? '—' }, ...(admin ? [{ titulo: 'Editar', ver: (p: Programacion) => <BotonIcono icono={Pencil} titulo={`Editar ${p.nombre} de ${p.equipo.codigo}`} onClick={() => alEditar(p)} /> }] : []),
+      { titulo: 'Próxima fecha', ver: (p) => <span className="whitespace-nowrap">{fecha(p.proximaFecha)}</span> }, { titulo: 'Técnico', ver: (p) => p.tecnico?.nombre ?? '—' }, ...(gestor ? [{ titulo: 'Editar', ver: (p: Programacion) => <BotonIcono icono={Pencil} titulo={`Editar ${p.nombre} de ${p.equipo.codigo}`} onClick={() => alEditar(p)} /> }] : []),
     ]} />
   </>;
 }

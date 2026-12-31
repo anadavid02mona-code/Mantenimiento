@@ -36,6 +36,7 @@ describe('estados de la orden', () => {
     expect(puedeTransicionar('ASIGNADA', 'EN_PROCESO', 'TECNICO')).toBe(true);
     expect(puedeTransicionar('PENDIENTE', 'FINALIZADA', 'ADMINISTRADOR')).toBe(false);
     expect(puedeTransicionar('FINALIZADA', 'CERRADA', 'TECNICO')).toBe(false);
+    expect(puedeTransicionar('FINALIZADA', 'CERRADA', 'SUPERVISOR')).toBe(true);
   });
   it('cerrada y cancelada son finales, y el usuario no cambia estados', () => {
     expect(TRANSICIONES.CERRADA).toEqual({});

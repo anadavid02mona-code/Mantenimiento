@@ -21,7 +21,7 @@ export default function Entrar() {
   return (
     <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }} keyboardShouldPersistTaps="handled">
       <View style={{ gap: 16, maxWidth: 420, width: '100%', alignSelf: 'center' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Image source={require('../../assets/icono.png')} style={{ width: 52, height: 52, borderRadius: 12 }} accessibilityIgnoresInvertColors /><View><Text style={{ fontSize: 21, fontWeight: '700', color: c.marca }}>Mantenimiento</Text><Text style={e.nota}>Aplicación para técnicos</Text></View></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><Image source={require('../../assets/icono.png')} style={{ width: 52, height: 52, borderRadius: 12 }} accessibilityIgnoresInvertColors /><View><Text style={{ fontSize: 21, fontWeight: '700', color: c.marca }}>SIGTEC</Text><Text style={e.nota}>Mantenimiento · Aplicación para técnicos</Text></View></View>
         <Campo rotulo="Correo" value={correo} onChangeText={setCorreo} error={errores.correo} autoCapitalize="none" autoComplete="email" keyboardType="email-address" returnKeyType="next" />
         <Campo rotulo="Contraseña" value={clave} onChangeText={setClave} error={errores.clave} secureTextEntry autoComplete="current-password" onSubmitEditing={() => void enviar()} />
         {errores.general && <Aviso>{errores.general}</Aviso>}<Boton texto="Entrar" cargando={enviando} onPress={() => void enviar()} />
