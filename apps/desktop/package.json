@@ -1,5 +1,5 @@
 {
-  "name": "@mantenimiento/desktop", "version": "1.0.0", "private": true, "type": "module", "productName": "SIGTEC",
+  "name": "@mantenimiento/desktop", "version": "1.1.0", "private": true, "type": "module", "productName": "SIGTEC",
   "description": "Gestión de mantenimiento de equipos de cómputo", "author": "Equipo SIGTEC", "main": "dist/principal.cjs",
   "scripts": {
     "build:principal": "esbuild src/principal/principal.ts src/principal/puente.ts --bundle --platform=node --format=cjs --target=node22 --external:electron --outdir=dist --out-extension:.js=.cjs",

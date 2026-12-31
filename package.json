@@ -1,6 +1,6 @@
 {
   "name": "mantenimiento",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Gestión de mantenimiento de equipos de cómputo: API, web, escritorio y móvil",
   "workspaces": [

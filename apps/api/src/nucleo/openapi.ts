@@ -33,7 +33,7 @@ export function documentoOpenApi(servidor: string) {
   }
   return {
     openapi: '3.1.0',
-    info: { title: 'API de SIGTEC', version: '1.0.0', description: 'API única para los clientes web, escritorio y móvil.' },
+    info: { title: 'API de SIGTEC', version: '1.1.0', description: 'API única para los clientes web, escritorio y móvil.' },
     servers: [{ url: servidor }],
     components: { securitySchemes: { bearer: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
     security: [{ bearer: [] }],
