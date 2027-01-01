@@ -1,6 +1,6 @@
 # Estado del proyecto
 
-Actualizado el 31 de diciembre de 2026.
+Actualizado el 1 de enero de 2027.
 
 ## Terminado y comprobado
 
@@ -12,8 +12,8 @@ Actualizado el 31 de diciembre de 2026.
 | Escritorio | 3 pruebas y un recorrido con la aplicación empaquetada: detección del equipo, inventario, órdenes y sesión cifrada |
 | Móvil | 9 pruebas y un recorrido de una orden sin conexión, hecho con la versión de navegador de la misma aplicación |
 | Instalador `.exe` | Generado en Windows 11; el ejecutable que contiene se probó, la instalación paso a paso no |
-| APK de Android | Publicado en la Release 1.0.0 con la llave definitiva; se instala en un emulador con Android 14 y abre la pantalla de ingreso |
-| Despliegue | <https://aca-mantenimiento.raizclara.com> responde por HTTPS; la API se reinicia sola si se cae; los otros sitios del servidor siguen igual |
+| Instaladores 1.1.0 | Publicados en la Release; la suma SHA-256 de ambos coincide. El APK 1.0.0 se instaló y abrió en un emulador con Android 14 |
+| Despliegue | Versión 1.1.0. <https://aca-mantenimiento.raizclara.com> responde por HTTPS; la API se reinicia sola si se cae; los otros sitios del servidor siguen igual |
 | Script SQL | Produce la misma estructura que las migraciones |
 | Copias de seguridad | Copia hecha y restaurada en local; en el servidor corre cada día a las 2:30 |
 | Instalación desde cero | Repositorio clonado e instalado con los pasos del README |
@@ -22,7 +22,7 @@ Actualizado el 31 de diciembre de 2026.
 
 - Entrar en el dominio con cada rol.
 - Probar el `.apk` en un teléfono: cámara, QR, fotos, firma con el dedo y modo avión.
-- Publicar en el servidor y en una versión nueva el nombre SIGTEC y el rol de supervisor.
+- Instalar el `.exe` paso a paso en Windows.
 - Grabar el video.
 
 ## Decisiones
